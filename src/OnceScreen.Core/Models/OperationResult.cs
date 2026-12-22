@@ -13,7 +13,9 @@ public enum OperationErrorCode
     InvalidPath,
     ImageProcessingFailed,
     FileWriteFailed,
-    BackupNotFound
+    BackupNotFound,
+    ConflictingBackups,
+    BackupScopeMismatch
 }
 
 public sealed record OperationResult(

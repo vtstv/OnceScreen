@@ -233,7 +233,7 @@
     <value>Автоматические бэкапы</value>
   </data>
   <data name="BackupsHint" xml:space="preserve">
-    <value>Перед каждой заменой оригинальные файлы альбома автоматически сохраняются.</value>
+    <value>Перед каждой заменой текущие файлы изображений сохраняются в резервной копии.</value>
   </data>
   <data name="BtnOpenBackupsFolder" xml:space="preserve">
     <value>Открыть папку бэкапов</value>
@@ -403,5 +403,47 @@
   <data name="PackReviewChanged" xml:space="preserve"><value>Проверить набор</value></data>
   <data name="PackDismissNotice" xml:space="preserve"><value>Скрыть</value></data>
   <data name="PackTrackingFailed" xml:space="preserve"><value>Не удалось сохранить статус повторного применения: {0}</value></data>
+  <data name="PackSelectAll" xml:space="preserve"><value>Выбрать все</value></data>
+  <data name="PackClearSelection" xml:space="preserve"><value>Снять выбор</value></data>
+  <data name="PackSelectionCount" xml:space="preserve"><value>Выбрано {0} из {1}</value></data>
+  <data name="PackRemoveSelected" xml:space="preserve"><value>Удалить выбранные</value></data>
+  <data name="PackRemoveSelectedConfirm" xml:space="preserve"><value>Удалить выбранные заставки ({0}) из «{1}»? Игровые файлы и резервные копии не будут изменены.</value></data>
+  <data name="PackRemovedSelected" xml:space="preserve"><value>Удалено заставок: {0}.</value></data>
+  <data name="BackupsSelectAll" xml:space="preserve"><value>Выбрать все</value></data>
+  <data name="BackupsClearSelection" xml:space="preserve"><value>Снять выделение</value></data>
+  <data name="BackupsSelectedCount" xml:space="preserve"><value>Выбрано: {0}</value></data>
+  <data name="BackupsSelectItem" xml:space="preserve"><value>Выбрать резервную копию</value></data>
+  <data name="BackupsRestoreSelected" xml:space="preserve"><value>Восстановить выбранные</value></data>
+  <data name="BackupsDeleteSelected" xml:space="preserve"><value>Удалить выбранные</value></data>
+  <data name="BackupsRestoreSelectedConfirm" xml:space="preserve"><value>Восстановить {0} выбранных резервных копий (изменено слотов: {1})? Сначала будут созданы бэкапы текущих файлов.</value></data>
+  <data name="BackupsRestoreSelectedDone" xml:space="preserve"><value>Восстановлено выбранных слотов: {0}.</value></data>
+  <data name="BackupsRestoreSelectedNoChanges" xml:space="preserve"><value>Выбранные версии уже совпадают с текущими файлами.</value></data>
+  <data name="BackupsRestoreConflict" xml:space="preserve"><value>Выберите только одну версию резервной копии для каждой заставки.</value></data>
+  <data name="BackupsRestoreScope" xml:space="preserve"><value>Выбранные бэкапы должны относиться к текущей установке игры и источнику заставок.</value></data>
+  <data name="BackupsDeleteConfirm" xml:space="preserve"><value>Удалить безвозвратно выбранные резервные копии ({0})? Текущие файлы игры не изменятся. Удалённые бэкапы невозможно восстановить.</value></data>
+  <data name="BackupsDeleteDone" xml:space="preserve"><value>Удалено резервных копий: {0}.</value></data>
+  <data name="BackupsDeletePartial" xml:space="preserve"><value>Удалено: {0}; не удалено: {1}.</value></data>
+  <data name="UpdateDialogTitle" xml:space="preserve"><value>Доступно обновление</value></data>
+  <data name="UpdateDialogHeading" xml:space="preserve"><value>Доступна новая версия</value></data>
+  <data name="UpdateVersionInstalled" xml:space="preserve"><value>Установлено</value></data>
+  <data name="UpdateVersionAvailable" xml:space="preserve"><value>Доступно</value></data>
+  <data name="UpdateReleaseNotesHeading" xml:space="preserve"><value>Что нового</value></data>
+  <data name="UpdateNoReleaseNotes" xml:space="preserve"><value>Описание изменений не предоставлено.</value></data>
+  <data name="BtnUpdateLater" xml:space="preserve"><value>Позже</value></data>
+  <data name="BtnUpdateDetails" xml:space="preserve"><value>Посмотреть обновление</value></data>
+  <data name="UpdateDialogHint" xml:space="preserve"><value>После установки приложение перезапустится. Данные и настройки сохранятся.</value></data>
+  <data name="BtnUpdateNow" xml:space="preserve"><value>Обновить</value></data>
+  <data name="ViewerOpen" xml:space="preserve"><value>Открыть на весь экран</value></data>
+  <data name="ViewerFullScreen" xml:space="preserve"><value>На весь экран</value></data>
+  <data name="ViewerCropOpen" xml:space="preserve"><value>Открыть на весь экран (двойной щелчок по изображению)</value></data>
+  <data name="ViewerTitle" xml:space="preserve"><value>Просмотр изображения</value></data>
+  <data name="ViewerClose" xml:space="preserve"><value>Закрыть просмотр (Esc)</value></data>
+  <data name="ViewerFit" xml:space="preserve"><value>По размеру</value></data>
+  <data name="ViewerZoomIn" xml:space="preserve"><value>Увеличить</value></data>
+  <data name="ViewerZoomOut" xml:space="preserve"><value>Уменьшить</value></data>
+  <data name="ViewerHint" xml:space="preserve"><value>Колесо для масштаба · Перетаскивание для смещения · Esc для выхода</value></data>
+  <data name="UpdatePackageUnavailable" xml:space="preserve"><value>Для этой редакции нет совместимого пакета обновления.</value></data>
+  <data name="UpdatePreparingInstall" xml:space="preserve"><value>Проверка обновления и подготовка перезапуска…</value></data>
+  <data name="BackupsDeleteCancelled" xml:space="preserve"><value>Не удалено: операция отменена.</value></data>
 </root>
 

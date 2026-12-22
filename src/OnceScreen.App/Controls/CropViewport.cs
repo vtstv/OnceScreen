@@ -185,6 +185,20 @@ public sealed class CropViewport : FrameworkElement
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
+        // A single click opens a prepared non-croppable image. During interactive
+        // cropping, reserve a double-click for the viewer and leave drag/wheel alone.
+        if (Preview is { } preview && (!CanAdjust || e.ClickCount == 2))
+        {
+            var viewport = FitRect((double)preview.PixelWidth / preview.PixelHeight);
+            if (viewport.Contains(e.GetPosition(this)))
+            {
+                e.Handled = true;
+                EndDrag(commit: false);
+                var options = (DataContext as ViewModels.ReplacerViewModel)?.GetViewerOptions();
+                ImageViewerBehavior.Open(this, preview, SourcePath, options);
+                return;
+            }
+        }
         // Keep the surrounding file picker available when no editable source
         // exists. Once editing is possible, all clicks belong to the viewport.
         if (!CanAdjust) return;

@@ -233,7 +233,7 @@
     <value>Automatic Backups</value>
   </data>
   <data name="BackupsHint" xml:space="preserve">
-    <value>Every replacement automatically backs up the original album files before making changes.</value>
+    <value>Every replacement backs up the current image files before changes.</value>
   </data>
   <data name="BtnOpenBackupsFolder" xml:space="preserve">
     <value>Open Backups Folder</value>
@@ -403,5 +403,47 @@
   <data name="PackReviewChanged" xml:space="preserve"><value>Review set</value></data>
   <data name="PackDismissNotice" xml:space="preserve"><value>Dismiss</value></data>
   <data name="PackTrackingFailed" xml:space="preserve"><value>Saved reapply status could not be updated: {0}</value></data>
+  <data name="PackSelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="PackClearSelection" xml:space="preserve"><value>Clear</value></data>
+  <data name="PackSelectionCount" xml:space="preserve"><value>{0} of {1} selected</value></data>
+  <data name="PackRemoveSelected" xml:space="preserve"><value>Remove selected</value></data>
+  <data name="PackRemoveSelectedConfirm" xml:space="preserve"><value>Remove {0} selected screen(s) from “{1}”? Game files and backups will not be changed.</value></data>
+  <data name="PackRemovedSelected" xml:space="preserve"><value>Removed {0} screen(s).</value></data>
+  <data name="BackupsSelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="BackupsClearSelection" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="BackupsSelectedCount" xml:space="preserve"><value>Selected: {0}</value></data>
+  <data name="BackupsSelectItem" xml:space="preserve"><value>Select backup</value></data>
+  <data name="BackupsRestoreSelected" xml:space="preserve"><value>Restore selected</value></data>
+  <data name="BackupsDeleteSelected" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="BackupsRestoreSelectedConfirm" xml:space="preserve"><value>Restore {0} selected backup revisions ({1} changed slots)? The current files will be backed up first.</value></data>
+  <data name="BackupsRestoreSelectedDone" xml:space="preserve"><value>Restored {0} selected slots.</value></data>
+  <data name="BackupsRestoreSelectedNoChanges" xml:space="preserve"><value>The selected backup revisions already match the current files.</value></data>
+  <data name="BackupsRestoreConflict" xml:space="preserve"><value>Select only one backup revision per screen.</value></data>
+  <data name="BackupsRestoreScope" xml:space="preserve"><value>Selected backups must belong to the currently selected game installation and screen source.</value></data>
+  <data name="BackupsDeleteConfirm" xml:space="preserve"><value>Permanently delete {0} selected backup(s)? Current game files will not change. Deleted backups cannot be recovered.</value></data>
+  <data name="BackupsDeleteDone" xml:space="preserve"><value>Deleted {0} backups.</value></data>
+  <data name="BackupsDeletePartial" xml:space="preserve"><value>Deleted {0}; not deleted: {1}.</value></data>
+  <data name="UpdateDialogTitle" xml:space="preserve"><value>Update available</value></data>
+  <data name="UpdateDialogHeading" xml:space="preserve"><value>A new version is ready</value></data>
+  <data name="UpdateVersionInstalled" xml:space="preserve"><value>Installed</value></data>
+  <data name="UpdateVersionAvailable" xml:space="preserve"><value>Available</value></data>
+  <data name="UpdateReleaseNotesHeading" xml:space="preserve"><value>What's new</value></data>
+  <data name="UpdateNoReleaseNotes" xml:space="preserve"><value>No release notes were provided.</value></data>
+  <data name="BtnUpdateLater" xml:space="preserve"><value>Later</value></data>
+  <data name="BtnUpdateDetails" xml:space="preserve"><value>View update</value></data>
+  <data name="UpdateDialogHint" xml:space="preserve"><value>The application restarts after installation. Your data and settings are kept.</value></data>
+  <data name="BtnUpdateNow" xml:space="preserve"><value>Update now</value></data>
+  <data name="ViewerOpen" xml:space="preserve"><value>Open full-screen preview</value></data>
+  <data name="ViewerFullScreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="ViewerCropOpen" xml:space="preserve"><value>Open full-screen preview (double-click the image)</value></data>
+  <data name="ViewerTitle" xml:space="preserve"><value>Image preview</value></data>
+  <data name="ViewerClose" xml:space="preserve"><value>Close preview (Esc)</value></data>
+  <data name="ViewerFit" xml:space="preserve"><value>Fit</value></data>
+  <data name="ViewerZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ViewerZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ViewerHint" xml:space="preserve"><value>Scroll to zoom · Drag to pan · Esc to close</value></data>
+  <data name="UpdatePackageUnavailable" xml:space="preserve"><value>No compatible update package is available for this edition.</value></data>
+  <data name="UpdatePreparingInstall" xml:space="preserve"><value>Verifying the update and preparing to restart…</value></data>
+  <data name="BackupsDeleteCancelled" xml:space="preserve"><value>Not deleted: operation canceled.</value></data>
 </root>
 

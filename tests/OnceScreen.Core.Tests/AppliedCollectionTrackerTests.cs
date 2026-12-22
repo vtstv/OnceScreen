@@ -98,6 +98,37 @@ public sealed class AppliedCollectionTrackerTests : IDisposable
     }
 
     [Fact]
+    public async Task CollectionMemberDeletion_ForgetsOnlySelectedMembersOfThatPack()
+    {
+        var first = CreateFolder("first");
+        var second = CreateFolder("second");
+        var id = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        await Tracker.RecordAsync(first, id, [SaveScreen(first, A, Color.Blue),
+            SaveScreen(first, B, Color.Blue), SaveScreen(first, C, Color.Green)]);
+        await Tracker.RecordAsync(second, id, [SaveScreen(second, B, Color.Blue),
+            SaveScreen(second, C, Color.Green)]);
+        await Tracker.RecordAsync(second, otherId, [SaveScreen(second, A, Color.Red)]);
+        var unchanged = Directory.GetFiles(first).Concat(Directory.GetFiles(second)).ToDictionary(x => x, Hash);
+        var before = File.ReadAllBytes(RegistryPath);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => Tracker.ForgetPackScreensAsync(id, [A, "../outside.png"]));
+        await Assert.ThrowsAsync<InvalidDataException>(() => Tracker.ForgetPackScreensAsync(id, [A, A.ToUpperInvariant()]));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Tracker.ForgetPackScreensAsync(id, [A, B], new CancellationToken(canceled: true)));
+        Assert.Equal(before, File.ReadAllBytes(RegistryPath));
+
+        await Tracker.ForgetPackScreensAsync(id, [A.ToUpperInvariant(), B]);
+        var firstRemaining = Assert.Single(await Tracker.GetAsync(first));
+        Assert.Equal(C, firstRemaining.FileName);
+        var secondRemaining = await Tracker.GetAsync(second);
+        Assert.Equal(2, secondRemaining.Count);
+        Assert.Contains(secondRemaining, x => x.PackId == otherId && x.FileName == A);
+        Assert.Contains(secondRemaining, x => x.PackId == id && x.FileName == C);
+        Assert.Equal(unchanged, Directory.GetFiles(first).Concat(Directory.GetFiles(second)).ToDictionary(x => x, Hash));
+    }
+
+    [Fact]
     public async Task ARemovedGameCacheRemainsTrackedAsMissing()
     {
         var folder = CreateFolder("first");

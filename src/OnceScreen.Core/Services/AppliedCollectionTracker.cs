@@ -93,6 +93,31 @@ public sealed class AppliedCollectionTracker
             await WriteAsync(remaining, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Forget deleted collection members across local installations, without affecting
+    /// any other pack's expectation for the same screen. The registry alone is changed.</summary>
+    public async Task ForgetPackScreensAsync(Guid packId, IReadOnlyCollection<string> slotFileNames,
+        CancellationToken cancellationToken = default)
+    {
+        if (packId == Guid.Empty)
+            throw new InvalidDataException("A collection identifier is required.");
+        ArgumentNullException.ThrowIfNull(slotFileNames);
+        if (slotFileNames.Count is < 1 or > CollectionService.MaxScreens)
+            throw new InvalidDataException("Invalid applied collection member count.");
+        var selected = new HashSet<string>(Names);
+        foreach (var name in slotFileNames)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!selected.Add(NormalizeName(name)))
+                throw new InvalidDataException("Duplicate applied screen.");
+        }
+
+        using var gate = await AcquireAsync(cancellationToken).ConfigureAwait(false);
+        var entries = await ReadAsync(cancellationToken).ConfigureAwait(false);
+        var remaining = entries.Where(e => e.PackId != packId || !selected.Contains(e.FileName)).ToList();
+        if (remaining.Count != entries.Count)
+            await WriteAsync(remaining, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Returns only different, missing or incompatible previously applied entries.
     /// No files are created, replaced, or restored in a game installation.</summary>
     public async Task<IReadOnlyList<AppliedCollectionDifference>> DetectDifferencesAsync(string folder,

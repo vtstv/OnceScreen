@@ -60,7 +60,7 @@ public sealed partial class MainViewModel : ObservableObject
         Settings.IsLocalOperationBusy = () => Replacer.IsBusy || Backups.IsBusy || Collections.IsBusy;
         void NotifyBusyChanged()
         {
-            Settings.ApplyUpdateCommand.NotifyCanExecuteChanged();
+            Settings.NotifyLocalOperationStateChanged();
             NavigateCommand.NotifyCanExecuteChanged();
         }
         Replacer.PropertyChanged += (_, e) =>

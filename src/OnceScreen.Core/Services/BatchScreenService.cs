@@ -170,46 +170,84 @@ public sealed class BatchScreenService : IDisposable
         finally { _gate.Release(); }
     }
 
-    /// <summary>Restore earliest local backup in selected installation and source mode.
-    /// All current files are backed up anew. Missing or invalid backups/targets block the entire operation.</summary>
+    // Restore earliest known local backups within the active game source.
     public Task<BatchScreenResult> RestoreOriginalsAsync(string folder, CancellationToken cancellationToken = default) =>
         RunAsync(folder, gaiaOnly: false, async (normalized, staging, ct) =>
+            await PrepareRestoreAsync(await GetRestoreCandidatesAsync(normalized, ct).ConfigureAwait(false), staging, ct)
+                .ConfigureAwait(false), cancellationToken);
+
+    /// <summary>Read-only preflight of explicitly selected revisions. No files are modified.</summary>
+    public async Task<BatchScreenResult> InspectSelectedAsync(string folder, IReadOnlyList<BackupEntry> selected,
+        CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            var candidates = await GetRestoreCandidatesAsync(normalized, ct).ConfigureAwait(false);
-            if (candidates.Count == 0)
-                throw Failure(OperationErrorCode.BackupNotFound, "No local backups exist for this installation and source.");
-            if (candidates.Count > MaxItems)
-                throw Failure(OperationErrorCode.InvalidPath, "Too many backup slots for a single transaction.");
-            var invalid = candidates.FirstOrDefault(c => c.State is BatchScreenState.Missing or BatchScreenState.Invalid);
-            if (invalid is not null)
-                throw Failure(OperationErrorCode.BackupNotFound,
-                    $"Missing or invalid earliest backup or current slot: {invalid.Entry.SlotDisplayName}");
+            var normalized = NormalizeFolder(folder, gaia: null)
+                ?? throw Failure(OperationErrorCode.BackupScopeMismatch, "Choose an existing recognized game image folder.");
+            var candidates = await GetRestoreCandidatesAsync(normalized, cancellationToken, selected).ConfigureAwait(false);
+            ValidateRestoreCandidates(candidates);
+            return new BatchScreenResult(OperationResult.Ok(), candidates.Count(c => c.State == BatchScreenState.Changed));
+        }
+        catch (BatchFailure failed)
+        {
+            return new BatchScreenResult(OperationResult.Fail(failed.Code, failed.Message));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            return new BatchScreenResult(OperationResult.Fail(OperationErrorCode.BackupNotFound, ex.Message));
+        }
+        finally { _gate.Release(); }
+    }
 
-            long bytes = 0;
-            var slots = new List<SlotPlan>();
-            foreach (var candidate in candidates.Where(c => c.State == BatchScreenState.Changed))
+    /// <summary>Restore exact selected revisions, not the earliest backup. Entire batch is staged and verified first.</summary>
+    public Task<BatchScreenResult> RestoreSelectedAsync(string folder, IReadOnlyList<BackupEntry> selected,
+        CancellationToken cancellationToken = default) =>
+        RunAsync(folder, gaiaOnly: false, async (normalized, staging, ct) =>
+            await PrepareRestoreAsync(await GetRestoreCandidatesAsync(normalized, ct, selected).ConfigureAwait(false), staging, ct)
+                .ConfigureAwait(false), cancellationToken);
+
+    private static void ValidateRestoreCandidates(List<RestoreCandidate> candidates)
+    {
+        if (candidates.Count == 0)
+            throw Failure(OperationErrorCode.BackupNotFound, "No local backups exist for this installation and source.");
+        if (candidates.Count > MaxItems)
+            throw Failure(OperationErrorCode.InvalidPath, "Too many backup slots for a single transaction.");
+        var invalid = candidates.FirstOrDefault(c => c.State is BatchScreenState.Missing or BatchScreenState.Invalid);
+        if (invalid is not null)
+            throw Failure(OperationErrorCode.BackupNotFound,
+                $"Missing or invalid backup or current slot: {invalid.Entry.SlotDisplayName}");
+    }
+
+    private async Task<List<SlotPlan>> PrepareRestoreAsync(List<RestoreCandidate> candidates, string staging,
+        CancellationToken ct)
+    {
+        ValidateRestoreCandidates(candidates);
+        long bytes = 0;
+        var slots = new List<SlotPlan>();
+        foreach (var candidate in candidates.Where(c => c.State == BatchScreenState.Changed))
+        {
+            ct.ThrowIfCancellationRequested();
+            var filePlans = new List<FilePlan>();
+            foreach (var member in candidate.Files)
             {
-                ct.ThrowIfCancellationRequested();
-                var filePlans = new List<FilePlan>();
-                foreach (var member in candidate.Files)
-                {
-                    if (Names.Equals(member.CurrentHash, member.BackupHash)) continue;
+                if (Names.Equals(member.CurrentHash, member.BackupHash)) continue;
 
-                    var staged = NewStage(staging);
-                    await CopyNewAsync(member.Source, staged, ct).ConfigureAwait(false);
-                    if (!Names.Equals(await HashAsync(staged, ct).ConfigureAwait(false), member.BackupHash))
-                        throw Failure(OperationErrorCode.BackupNotFound, "A backup changed during restore preparation.");
-                    await ValidateDecodableAsync(staged, ct).ConfigureAwait(false);
-                    bytes = CheckTransactionSize(bytes, staged);
-                    filePlans.Add(new FilePlan(member.Target, staged, member.CurrentHash, member.BackupHash));
-                }
-                var existing = candidate.Slot!;
-                slots.Add(new SlotPlan(existing with { RelatedFilePaths = filePlans.Select(f => f.Target).ToArray() }, filePlans));
+                var staged = NewStage(staging);
+                await CopyNewAsync(member.Source, staged, ct).ConfigureAwait(false);
+                if (!Names.Equals(await HashAsync(staged, ct).ConfigureAwait(false), member.BackupHash))
+                    throw Failure(OperationErrorCode.BackupNotFound, "A backup changed during restore preparation.");
+                await ValidateDecodableAsync(staged, ct).ConfigureAwait(false);
+                bytes = CheckTransactionSize(bytes, staged);
+                filePlans.Add(new FilePlan(member.Target, staged, member.CurrentHash, member.BackupHash));
             }
 
-            return slots;
-        }, cancellationToken);
+            var existing = candidate.Slot!;
+            slots.Add(new SlotPlan(existing with { RelatedFilePaths = filePlans.Select(f => f.Target).ToArray() }, filePlans));
+        }
 
+        return slots;
+    }
 
     private async Task<BatchScreenResult> RunAsync(string folder, bool gaiaOnly,
         Func<string, string, CancellationToken, Task<List<SlotPlan>>> prepare, CancellationToken ct)
@@ -361,18 +399,49 @@ public sealed class BatchScreenService : IDisposable
         }
     }
 
-    private async Task<List<RestoreCandidate>> GetRestoreCandidatesAsync(string normalized, CancellationToken ct)
+    private async Task<List<RestoreCandidate>> GetRestoreCandidatesAsync(string normalized, CancellationToken ct,
+        IReadOnlyList<BackupEntry>? selected = null)
     {
         var gaia = Path.GetFileName(normalized).Equals("images", StringComparison.OrdinalIgnoreCase);
         var slots = (await new PhotoSlotService().ScanSlotsAsync(normalized, ct).ConfigureAwait(false))
             .ToDictionary(s => s.SlotId, Names);
         var seenTargets = new HashSet<string>(Names);
-        var entries = (await _backups.GetBackupsAsync(ct).ConfigureAwait(false))
-            .Where(b => FolderEquals(b.TargetPhotoLocalPath, normalized))
-            .GroupBy(b => IsSafeName(b.SlotDisplayName) ? PhotoSlotService.NormalizeSlotKey(b.SlotDisplayName)
-                : $"INVALID:{b.BackupId}", Names)
-            .Select(g => g.OrderBy(b => b.CreatedUtc).ThenBy(b => b.BackupId, StringComparer.Ordinal).First())
-            .ToList();
+        var all = await _backups.GetBackupsAsync(ct).ConfigureAwait(false);
+        List<BackupEntry> entries;
+        if (selected is null)
+        {
+            entries = all
+                .Where(b => FolderEquals(b.TargetPhotoLocalPath, normalized))
+                .GroupBy(b => IsSafeName(b.SlotDisplayName) ? PhotoSlotService.NormalizeSlotKey(b.SlotDisplayName)
+                    : $"INVALID:{b.BackupId}", Names)
+                .Select(g => g.OrderBy(b => b.CreatedUtc).ThenBy(b => b.BackupId, StringComparer.Ordinal).First())
+                .ToList();
+        }
+        else
+        {
+            if (selected.Count == 0 || selected.Count > MaxItems)
+                throw Failure(OperationErrorCode.InvalidPath, "Select between 1 and 512 backup revisions.");
+            var ids = new HashSet<string>(Names);
+            var slotKeys = new HashSet<string>(Names);
+            entries = new List<BackupEntry>(selected.Count);
+            foreach (var snapshot in selected)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!FolderEquals(snapshot.TargetPhotoLocalPath, normalized))
+                    throw Failure(OperationErrorCode.BackupScopeMismatch,
+                        "Selected backups must belong to the active installation and screen source.");
+                if (!IsSafeName(snapshot.SlotDisplayName) || !IsSafeName(snapshot.BackupId))
+                    throw Failure(OperationErrorCode.BackupNotFound, "Invalid selected backup manifest.");
+                if (!ids.Add(snapshot.BackupId) || !slotKeys.Add(PhotoSlotService.NormalizeSlotKey(snapshot.SlotDisplayName)))
+                    throw Failure(OperationErrorCode.ConflictingBackups,
+                        $"Select only one backup revision per slot: {snapshot.SlotDisplayName}");
+                var current = all.SingleOrDefault(b => Names.Equals(b.BackupId, snapshot.BackupId));
+                if (current is null || !MatchesSnapshot(current, snapshot))
+                    throw Failure(OperationErrorCode.BackupNotFound,
+                        $"The selected backup changed or disappeared: {snapshot.SlotDisplayName}");
+                entries.Add(current);
+            }
+        }
 
         var candidates = new List<RestoreCandidate>();
         foreach (var entry in entries)
@@ -440,6 +509,15 @@ public sealed class BatchScreenService : IDisposable
         }
         return candidates;
     }
+
+    private static bool MatchesSnapshot(BackupEntry current, BackupEntry snapshot) =>
+        Names.Equals(current.BackupId, snapshot.BackupId)
+        && FolderEquals(current.BackupDirectory, snapshot.BackupDirectory)
+        && FolderEquals(current.TargetPhotoLocalPath, snapshot.TargetPhotoLocalPath)
+        && Names.Equals(current.SlotDisplayName, snapshot.SlotDisplayName)
+        && current.CreatedUtc == snapshot.CreatedUtc
+        && current.Files is not null && snapshot.Files is not null
+        && current.Files.SequenceEqual(snapshot.Files);
 
     private Dictionary<string, string> ValidateBackupFiles(BackupEntry backup, string expectedFolder)
     {

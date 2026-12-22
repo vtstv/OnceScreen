@@ -4,6 +4,7 @@
 // -----------------------------------------------------------------------------
 
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,7 +16,82 @@ using OnceScreen.Core.Services;
 
 namespace OnceScreen.App.ViewModels;
 
-public sealed partial class CollectionCandidate(PhotoSlot slot) : ObservableObject
+public interface ICollectionChoiceRow : INotifyPropertyChanged
+{
+    bool Chosen { get; set; }
+}
+
+/// <summary>Tracks checked rows independently of the focused ListBox row. Counts are live
+/// even for recycled/off-screen containers; mass changes notify the header once.</summary>
+public sealed class CheckedCollectionRows<T> : ObservableCollection<T> where T : class, ICollectionChoiceRow
+{
+    private bool _massChanging;
+
+    public int SelectedCount => this.Count(row => row.Chosen);
+    public bool CanSelectAll => SelectedCount < Count;
+    public bool HasSelection => SelectedCount > 0;
+    public string SelectionSummary => LocalizationService.Instance.Format("PackSelectionCount", SelectedCount, Count);
+
+    public void SetAll(bool selected)
+    {
+        _massChanging = true;
+        try
+        {
+            foreach (var row in this)
+                row.Chosen = selected;
+        }
+        finally
+        {
+            _massChanging = false;
+            NotifySelectionChanged();
+        }
+    }
+
+    protected override void InsertItem(int index, T item)
+    {
+        base.InsertItem(index, item);
+        item.PropertyChanged += RowChanged;
+        NotifySelectionChanged();
+    }
+
+    protected override void RemoveItem(int index)
+    {
+        this[index].PropertyChanged -= RowChanged;
+        base.RemoveItem(index);
+        NotifySelectionChanged();
+    }
+
+    protected override void SetItem(int index, T item)
+    {
+        this[index].PropertyChanged -= RowChanged;
+        base.SetItem(index, item);
+        item.PropertyChanged += RowChanged;
+        NotifySelectionChanged();
+    }
+
+    protected override void ClearItems()
+    {
+        foreach (var row in this) row.PropertyChanged -= RowChanged;
+        base.ClearItems();
+        NotifySelectionChanged();
+    }
+
+    private void RowChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!_massChanging && e.PropertyName == nameof(ICollectionChoiceRow.Chosen))
+            NotifySelectionChanged();
+    }
+
+    private void NotifySelectionChanged()
+    {
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectedCount)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(CanSelectAll)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(HasSelection)));
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(SelectionSummary)));
+    }
+}
+
+public sealed partial class CollectionCandidate(PhotoSlot slot) : ObservableObject, ICollectionChoiceRow
 {
     public PhotoSlot Slot { get; } = slot;
     public string Name => Slot.DisplayName;
@@ -23,7 +99,7 @@ public sealed partial class CollectionCandidate(PhotoSlot slot) : ObservableObje
     [ObservableProperty] private bool _chosen;
 }
 
-public sealed partial class CollectionEntryRow(CollectionScreen screen, string imagePath, PhotoSlot? current, BatchScreenState state) : ObservableObject
+public sealed partial class CollectionEntryRow(CollectionScreen screen, string imagePath, PhotoSlot? current, BatchScreenState state) : ObservableObject, ICollectionChoiceRow
 {
     public CollectionScreen Screen { get; } = screen;
     public string Name => Screen.SlotFileName;
@@ -44,8 +120,8 @@ public sealed partial class CollectionsViewModel(
 {
     private static LocalizationService Loc => LocalizationService.Instance;
     public ObservableCollection<CollectionManifest> Packs { get; } = [];
-    public ObservableCollection<CollectionCandidate> Candidates { get; } = [];
-    public ObservableCollection<CollectionEntryRow> Entries { get; } = [];
+    public CheckedCollectionRows<CollectionCandidate> Candidates { get; } = [];
+    public CheckedCollectionRows<CollectionEntryRow> Entries { get; } = [];
     public string? Folder => replacer.SelectedInstallation is { } installation
         ? DefaultScreenFiles.ForAlbumFolder(installation.PhotoLocalPath) : null;
     public string InstallationLabel => replacer.SelectedInstallation?.DisplayName ?? Loc["PackNoInstallation"];
@@ -60,6 +136,7 @@ public sealed partial class CollectionsViewModel(
     [ObservableProperty] private string? _currentPreviewPath;
     [ObservableProperty] private string? _plannedPreviewPath;
     private bool _selecting;
+    private Guid? _loadedPackId;
     private int _reapplyCheckVersion;
     private Guid? _reapplyPack;
     [ObservableProperty]
@@ -136,6 +213,18 @@ public sealed partial class CollectionsViewModel(
         _ = RunAsync(async () => await LoadEntriesAsync());
     }
 
+    [RelayCommand]
+    private void SelectAllCandidates() { if (!IsBusy) Candidates.SetAll(true); }
+
+    [RelayCommand]
+    private void ClearCandidateSelection() { if (!IsBusy) Candidates.SetAll(false); }
+
+    [RelayCommand]
+    private void SelectAllEntries() { if (!IsBusy) Entries.SetAll(true); }
+
+    [RelayCommand]
+    private void ClearEntrySelection() { if (!IsBusy) Entries.SetAll(false); }
+
     private async Task RunAsync(Func<Task> operation)
     {
         if (IsBusy) return;
@@ -186,12 +275,16 @@ public sealed partial class CollectionsViewModel(
 
     private async Task LoadEntriesAsync()
     {
-        var priorName = SelectedEntry?.Name;
-        var priorChecks = Entries.ToDictionary(e => e.Name, e => e.Chosen, StringComparer.OrdinalIgnoreCase);
+        var preserveChecks = _loadedPackId is not null && _loadedPackId == SelectedPack?.Id;
+        var priorName = preserveChecks ? SelectedEntry?.Name : null;
+        var priorChecks = preserveChecks
+            ? Entries.ToDictionary(e => e.Name, e => e.Chosen, StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         Entries.Clear();
         SelectedEntry = null;
         CurrentPreviewPath = null;
         PlannedPreviewPath = null;
+        _loadedPackId = null;
         if (SelectedPack is not { } pack) return;
         var inputs = new List<BatchScreenItem>();
         foreach (var screen in pack.Screens)
@@ -210,6 +303,7 @@ public sealed partial class CollectionsViewModel(
             Entries.Add(new CollectionEntryRow(screen, input.SourceImagePath, slot, state)
             { Chosen = priorChecks.GetValueOrDefault(input.FileName, true) });
         }
+        _loadedPackId = pack.Id;
         SelectedEntry = Entries.FirstOrDefault(e => e.Name == priorName) ?? Entries.FirstOrDefault();
     }
 
@@ -308,19 +402,29 @@ public sealed partial class CollectionsViewModel(
         }
         await store.UpsertManyAsync(pack.Id, prepared);
         await ReloadAsync(pack.Id);
-        foreach (var candidate in Candidates) candidate.Chosen = false;
+        Candidates.SetAll(false);
         Status = Loc["PackAdded"];
     });
 
     [RelayCommand]
-    private Task RemoveEntryAsync() => RunAsync(async () =>
+    private Task RemoveSelectedEntriesAsync() => RunAsync(async () =>
     {
-        if (SelectedPack is not { } pack || SelectedEntry is not { } row) return;
-        await store.RemoveScreenAsync(pack.Id, row.Name);
-        await ReloadAsync(pack.Id);
-        Status = Loc["PackRemoved"];
-    });
+        if (SelectedPack is not { } pack) { Status = Loc["PackChooseCollection"]; return; }
+        var names = Entries.Where(row => row.Chosen).Select(row => row.Name).ToArray();
+        if (names.Length == 0) { Status = Loc["PackChooseEntries"]; return; }
+        if (System.Windows.MessageBox.Show(Loc.Format("PackRemoveSelectedConfirm", names.Length, pack.Name),
+            Loc["NavCollections"], MessageBoxButton.YesNo, MessageBoxImage.Question,
+            MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
+        await store.RemoveScreensAsync(pack.Id, names);
+        string? trackerError = null;
+        try { await tracker.ForgetPackScreensAsync(pack.Id, names); }
+        catch (Exception ex) { trackerError = ex.Message; }
+        await CheckPreviouslyAppliedAsync();
+        await ReloadAsync(pack.Id);
+        Status = Loc.Format("PackRemovedSelected", names.Length) +
+            (trackerError is null ? "" : " " + Loc.Format("PackTrackingFailed", trackerError));
+    });
     [RelayCommand]
     private Task ApplyAsync() => RunAsync(async () =>
     {

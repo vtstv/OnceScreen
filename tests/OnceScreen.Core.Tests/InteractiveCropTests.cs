@@ -13,6 +13,32 @@ namespace OnceScreen.Core.Tests;
 public sealed class InteractiveCropTests
 {
     [Fact]
+    public async Task DetailedViewerPreviewRetainsCropAndFullHdResolution()
+    {
+        var input = TempFile(".bmp");
+        try
+        {
+            WriteSplitBmp(input, 320, 160);
+            var optimizer = new ImageOptimizerService();
+            var options = new ImageOptimizationOptions(Crop: new ImageCrop(0.9, 0.5, 3));
+            var normal = await optimizer.CreatePreviewAsync(input, options);
+            var detail = await ImageOptimizerService.CreateDetailedPreviewAsync(input, options);
+            Assert.Equal((1200, 675), (normal.Width, normal.Height));
+            Assert.Equal((1920, 1080), (detail.Width, detail.Height));
+            AssertColor(normal, blue: true);
+            AssertColor(detail, blue: true);
+
+            var original = await ImageOptimizerService.CreateDetailedPreviewAsync(input,
+                new ImageOptimizationOptions(ResolutionPreset.KeepOriginal));
+            Assert.Equal((320, 160), (original.Width, original.Height));
+        }
+        finally
+        {
+            File.Delete(input);
+        }
+    }
+
+    [Fact]
     public void BoundsClampAtImageEdgesAndRetainTargetRatio()
     {
         var crop = new ImageCrop(10, -5, 3);

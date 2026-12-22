@@ -50,11 +50,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCheckForUpdates))]
     [NotifyCanExecuteChangedFor(nameof(ApplyUpdateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShowUpdateDetailsCommand))]
     private bool _isCheckingForUpdates;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCheckForUpdates))]
     [NotifyCanExecuteChangedFor(nameof(ApplyUpdateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShowUpdateDetailsCommand))]
+    [NotifyPropertyChangedFor(nameof(ShowsUpdateDialogStatus))]
     private bool _isUpdating;
 
     [ObservableProperty]
@@ -65,26 +68,46 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _updateStatusMessage = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoUpdatePackage))]
+    [NotifyCanExecuteChangedFor(nameof(ShowUpdateDetailsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyUpdateCommand))]
     private bool _hasUpdate;
 
     [ObservableProperty]
     private string? _latestVersion;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReleaseNotes))]
     private string? _releaseNotes;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ApplyUpdateCommand))]
+    [NotifyPropertyChangedFor(nameof(HasNoUpdatePackage))]
     private string? _downloadUrl;
 
     [ObservableProperty]
-    private bool _showUpdateAvailablePanel;
-
-    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsUpdateDialogStatus))]
     private bool _isUpdateError;
 
     public bool HasUpdateStatus => !string.IsNullOrWhiteSpace(UpdateStatusMessage);
     public bool CanCheckForUpdates => !IsCheckingForUpdates && !IsUpdating;
+    public bool CanShowUpdateDialog => HasUpdate && !IsCheckingForUpdates && !IsUpdating &&
+        IsLocalOperationBusy?.Invoke() != true;
+    public bool HasNoUpdatePackage => HasUpdate && string.IsNullOrWhiteSpace(DownloadUrl);
+    public bool HasReleaseNotes => !string.IsNullOrWhiteSpace(ReleaseNotes);
+    public bool ShowsUpdateDialogStatus => IsUpdating || IsUpdateError;
+    public bool IsUpdateHandoffReady { get; private set; }
+
+    public event Action? UpdateDialogRequested;
+
+    internal void NotifyLocalOperationStateChanged()
+    {
+        ApplyUpdateCommand.NotifyCanExecuteChanged();
+        ShowUpdateDetailsCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanShowUpdateDialog))]
+    private void ShowUpdateDetails() => UpdateDialogRequested?.Invoke();
 
     [ObservableProperty]
     private AppearanceMode _appearance = AppearanceMode.System;
@@ -150,22 +173,24 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         var loc = LocalizationService.Instance;
         IsCheckingForUpdates = true;
-        ShowUpdateAvailablePanel = false;
+        HasUpdate = false;
+        DownloadUrl = null;
+        LatestVersion = null;
+        ReleaseNotes = null;
         IsUpdateError = false;
         UpdateStatusMessage = loc["UpdateChecking"];
 
         try
         {
             var info = await _updateService.CheckForUpdatesAsync(cancellationToken);
-            HasUpdate = info.HasUpdate;
             LatestVersion = info.LatestVersion;
             ReleaseNotes = info.ReleaseNotes;
             DownloadUrl = info.DownloadUrl;
+            HasUpdate = info.HasUpdate;
 
             if (info.HasUpdate)
             {
                 UpdateStatusMessage = loc.Format("UpdateAvailable", info.LatestVersion);
-                ShowUpdateAvailablePanel = !string.IsNullOrWhiteSpace(info.DownloadUrl);
             }
             else if (info.IsNotFoundOnGitHub)
             {
@@ -185,10 +210,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             IsCheckingForUpdates = false;
         }
+
+        // Dispatch only after the check completes so the Update button is ready.
+        if (HasUpdate)
+            UpdateDialogRequested?.Invoke();
     }
 
-    private bool CanApplyUpdate() => !IsCheckingForUpdates && !IsUpdating &&
-        !string.IsNullOrWhiteSpace(DownloadUrl) && IsLocalOperationBusy?.Invoke() != true;
+    private bool CanApplyUpdate() => CanShowUpdateDialog && !string.IsNullOrWhiteSpace(DownloadUrl);
 
     [RelayCommand(CanExecute = nameof(CanApplyUpdate))]
     private async Task ApplyUpdateAsync(CancellationToken cancellationToken = default)
@@ -199,6 +227,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         var loc = LocalizationService.Instance;
+        IsUpdateHandoffReady = false;
         IsUpdating = true;
         IsUpdateError = false;
         UpdateDownloadProgress = 0;
@@ -208,14 +237,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             var progress = new Progress<double>(p =>
             {
+                if (!IsUpdating || IsUpdateHandoffReady) return;
                 var percent = (int)Math.Clamp(p * 100, 0, 100);
                 UpdateDownloadProgress = percent;
-                UpdateStatusMessage = loc.Format("UpdateDownloading", percent);
+                UpdateStatusMessage = percent == 100 ? loc["UpdatePreparingInstall"] : loc.Format("UpdateDownloading", percent);
             });
 
             var success = await _updateService.DownloadAndApplyUpdateAsync(downloadUrl, progress, cancellationToken);
             if (success)
+            {
+                IsUpdateHandoffReady = true;
                 System.Windows.Application.Current.Shutdown();
+            }
             else
             {
                 IsUpdateError = true;

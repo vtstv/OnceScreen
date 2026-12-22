@@ -61,6 +61,11 @@
           <StackPanel Margin="0,0,0,5">
             <TextBlock FontWeight="SemiBold" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackChooseTargets]}"/>
             <TextBlock FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackTargetsHint]}"/>
+            <WrapPanel Margin="0,3,0,2">
+              <ui:Button Padding="5,2" Margin="0,0,4,0" Appearance="Transparent" Command="{Binding SelectAllCandidatesCommand}" IsEnabled="{Binding Candidates.CanSelectAll}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackSelectAll]}"/>
+              <ui:Button Padding="5,2" Appearance="Transparent" Command="{Binding ClearCandidateSelectionCommand}" IsEnabled="{Binding Candidates.HasSelection}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackClearSelection]}"/>
+            </WrapPanel>
+            <TextBlock FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" Text="{Binding Candidates.SelectionSummary}" TextWrapping="Wrap"/>
           </StackPanel>
           <ListBox Grid.Row="1" ItemsSource="{Binding Candidates}" SelectedItem="{Binding SelectedCandidate}" Template="{StaticResource OnceVerticalListTemplate}" ScrollViewer.CanContentScroll="True"
                    VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" Padding="0">
@@ -68,7 +73,7 @@
             <ListBox.ItemTemplate><DataTemplate>
               <Grid Margin="0,3" ToolTip="{Binding Name}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="55"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <CheckBox VerticalAlignment="Center" IsChecked="{Binding Chosen}" AutomationProperties.Name="{Binding Name}"/>
+                <CheckBox VerticalAlignment="Center" IsChecked="{Binding Chosen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Name}"/>
                 <Border Grid.Column="1" Width="52" Height="29" CornerRadius="3" Background="{DynamicResource OnceCanvasBrush}" ClipToBounds="True">
                   <controls:SlotThumbnail Slot="{Binding Slot}" Stretch="UniformToFill"/>
                 </Border>
@@ -77,7 +82,7 @@
             </DataTemplate></ListBox.ItemTemplate>
           </ListBox>
           <StackPanel Grid.Row="2">
-            <ui:Button Margin="0,5,0,0" HorizontalAlignment="Stretch" Command="{Binding AddImagesCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddImages]}"/>
+            <ui:Button Margin="0,5,0,0" HorizontalAlignment="Stretch" Command="{Binding AddImagesCommand}" IsEnabled="{Binding Candidates.HasSelection}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddImages]}"/>
             <ui:Button Margin="0,4,0,0" HorizontalAlignment="Stretch" Command="{Binding AddCurrentPreviewCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddCurrent]}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddCurrentHint]}"/>
           </StackPanel>
         </Grid>
@@ -88,6 +93,11 @@
           <StackPanel Margin="0,0,0,5">
             <TextBlock FontWeight="SemiBold" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackContents]}"/>
             <TextBlock FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackContentsHint]}"/>
+            <WrapPanel Margin="0,3,0,2">
+              <ui:Button Padding="5,2" Margin="0,0,4,0" Appearance="Transparent" Command="{Binding SelectAllEntriesCommand}" IsEnabled="{Binding Entries.CanSelectAll}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackSelectAll]}"/>
+              <ui:Button Padding="5,2" Appearance="Transparent" Command="{Binding ClearEntrySelectionCommand}" IsEnabled="{Binding Entries.HasSelection}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackClearSelection]}"/>
+            </WrapPanel>
+            <TextBlock FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" Text="{Binding Entries.SelectionSummary}" TextWrapping="Wrap"/>
           </StackPanel>
           <ListBox Grid.Row="1" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" Template="{StaticResource OnceVerticalListTemplate}" ScrollViewer.CanContentScroll="True"
                    VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" Padding="0">
@@ -95,7 +105,7 @@
             <ListBox.ItemTemplate><DataTemplate>
               <Grid Margin="0,3" ToolTip="{Binding Name}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="55"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <CheckBox VerticalAlignment="Center" IsChecked="{Binding Chosen}" AutomationProperties.Name="{Binding Name}"/>
+                <CheckBox VerticalAlignment="Center" IsChecked="{Binding Chosen, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Name}"/>
                 <Border Grid.Column="1" Width="52" Height="29" CornerRadius="3" Background="{DynamicResource OnceCanvasBrush}" ClipToBounds="True">
                   <Image Source="{Binding ImagePath, Converter={StaticResource FilePathToImage}}" Stretch="UniformToFill"/>
                 </Border>
@@ -106,7 +116,7 @@
               </Grid>
             </DataTemplate></ListBox.ItemTemplate>
           </ListBox>
-          <ui:Button Grid.Row="2" Margin="0,5,0,0" HorizontalAlignment="Stretch" Appearance="Transparent" Command="{Binding RemoveEntryCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackRemoveImage]}"/>
+          <ui:Button Grid.Row="2" Margin="0,5,0,0" HorizontalAlignment="Stretch" Appearance="Transparent" Command="{Binding RemoveSelectedEntriesCommand}" IsEnabled="{Binding Entries.HasSelection}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackRemoveSelected]}"/>
         </Grid>
       </Border>
       <Border Grid.Column="2" Padding="9" Background="{DynamicResource OnceCardBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7">
@@ -114,11 +124,11 @@
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <TextBlock Margin="0,0,0,4" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackCurrent]}"/>
           <Border Grid.Row="1" Background="{DynamicResource OnceCanvasBrush}" CornerRadius="4" ClipToBounds="True">
-            <Image Source="{Binding CurrentPreviewPath, Converter={StaticResource FilePathToPreview}}" Stretch="Uniform"/>
+            <Image Source="{Binding CurrentPreviewPath, Converter={StaticResource FilePathToPreview}}" Stretch="Uniform" controls:ImageViewerBehavior.Enabled="True" controls:ImageViewerBehavior.FilePath="{Binding CurrentPreviewPath}" controls:ImageViewerBehavior.Caption="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackCurrent]}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ViewerOpen]}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ViewerOpen]}"/>
           </Border>
           <TextBlock Grid.Row="2" Margin="0,6,0,4" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackReplacement]}"/>
           <Border Grid.Row="3" Background="{DynamicResource OnceCanvasBrush}" CornerRadius="4" ClipToBounds="True">
-            <Image Source="{Binding PlannedPreviewPath, Converter={StaticResource FilePathToPreview}}" Stretch="Uniform"/>
+            <Image Source="{Binding PlannedPreviewPath, Converter={StaticResource FilePathToPreview}}" Stretch="Uniform" controls:ImageViewerBehavior.Enabled="True" controls:ImageViewerBehavior.FilePath="{Binding PlannedPreviewPath}" controls:ImageViewerBehavior.Caption="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackReplacement]}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ViewerOpen]}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ViewerOpen]}"/>
           </Border>
         </Grid>
       </Border>
@@ -127,7 +137,7 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" VerticalAlignment="Center">
           <ui:Button Command="{Binding RefreshCommand}" Margin="0,0,5,0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnRefresh]}"/>
-          <ui:Button Command="{Binding ApplyCommand}" Appearance="Primary" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackApply]}"/>
+          <ui:Button Command="{Binding ApplyCommand}" IsEnabled="{Binding Entries.HasSelection}" Appearance="Primary" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackApply]}"/>
         </StackPanel>
         <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
           <TextBlock FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackSafetyHint]}"/>

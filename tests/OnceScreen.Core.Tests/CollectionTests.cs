@@ -98,6 +98,42 @@ public sealed class CollectionTests : IDisposable
     }
 
     [Fact]
+    public async Task RemoveSelected_ChangesOnlyRequestedMembersAndPreservesSharedImages()
+    {
+        const string slotC = "555555555555.png";
+        var pack = await Service.CreateAsync("Subset");
+        var common = CreatePng();
+        var unique = CreatePng(firstFilter: 1);
+        await Service.UpsertManyAsync(pack.Id, new Dictionary<string, byte[]>
+        {
+            [SlotA] = common, [SlotB] = unique, [slotC] = common
+        });
+        var sharedPath = await Service.GetVerifiedImagePathAsync(pack.Id, SlotA);
+        var uniquePath = await Service.GetVerifiedImagePathAsync(pack.Id, SlotB);
+        var original = await Service.LoadAsync(pack.Id);
+        var manifestPath = Path.Combine(Root, pack.Id.ToString("N"), "manifest.json");
+        var before = await File.ReadAllBytesAsync(manifestPath);
+
+        // A stale or invalid member must not partially remove an otherwise valid selected row.
+        await Assert.ThrowsAsync<InvalidDataException>(() => Service.RemoveScreensAsync(pack.Id, [SlotA, "../escape.png"]));
+        await Assert.ThrowsAsync<InvalidDataException>(() => Service.RemoveScreensAsync(pack.Id, [SlotA, "111122223333.png"]));
+        await Assert.ThrowsAsync<InvalidDataException>(() => Service.RemoveScreensAsync(pack.Id, [SlotA, SlotA.ToUpperInvariant()]));
+        await Assert.ThrowsAsync<InvalidDataException>(() => Service.RemoveScreensAsync(pack.Id, []));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Service.RemoveScreensAsync(pack.Id, [SlotA, SlotB], new CancellationToken(canceled: true)));
+        Assert.Equal(before, await File.ReadAllBytesAsync(manifestPath));
+        Assert.Equal(original.Screens, (await Service.LoadAsync(pack.Id)).Screens);
+
+        var remaining = await Service.RemoveScreensAsync(pack.Id, [SlotA.ToUpperInvariant(), SlotB]);
+        Assert.Equal(slotC, Assert.Single(remaining.Screens).SlotFileName);
+        Assert.True(File.Exists(sharedPath));
+        Assert.False(File.Exists(uniquePath));
+        Assert.Equal(common, await File.ReadAllBytesAsync(await Service.GetVerifiedImagePathAsync(pack.Id, slotC)));
+        Assert.Empty((await Service.RemoveScreensAsync(pack.Id, [slotC])).Screens);
+        Assert.False(File.Exists(sharedPath));
+    }
+
+    [Fact]
     public async Task BatchValidation_IsAtomicAndCancellationLeavesPreviousManifest()
     {
         var created = await Service.CreateAsync("Set");

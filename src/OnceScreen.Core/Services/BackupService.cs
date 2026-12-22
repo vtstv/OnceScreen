@@ -253,16 +253,29 @@ public sealed class BackupService : IBackupService
         }
     }
 
-    public Task DeleteBackupAsync(BackupEntry backup, CancellationToken cancellationToken = default) =>
-        Task.Run(() =>
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var dir = ValidateBackupDirectory(backup);
-            // OnceScreen backups are flat; do not recursively traverse unexpected children or links.
-            if (Directory.EnumerateFileSystemEntries(dir).Any(p => !IsSafeFile(p)))
-                throw new IOException("The backup contains unexpected directories or links; it was not deleted.");
-            Directory.Delete(dir, recursive: true);
-        }, cancellationToken);
+    public async Task DeleteBackupAsync(BackupEntry backup, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(backup);
+        cancellationToken.ThrowIfCancellationRequested();
+        var dir = ValidateBackupDirectory(backup);
+        var manifestPath = Path.Combine(dir, ManifestFileName);
+        if (!IsSafeFile(manifestPath) || new FileInfo(manifestPath).Length > 1024 * 1024)
+            throw new IOException("Backup manifest is missing or unsafe.");
+        var json = await File.ReadAllTextAsync(manifestPath, cancellationToken).ConfigureAwait(false);
+        var current = JsonSerializer.Deserialize(json, OnceScreenJsonContext.Default.BackupEntry);
+        if (current is null || !Names.Equals(current.BackupId, backup.BackupId)
+            || !FolderEquals(current.BackupDirectory, backup.BackupDirectory)
+            || !FolderEquals(current.TargetPhotoLocalPath, backup.TargetPhotoLocalPath)
+            || !Names.Equals(current.SlotDisplayName, backup.SlotDisplayName) || current.CreatedUtc != backup.CreatedUtc
+            || current.Files is null || backup.Files is null || !current.Files.SequenceEqual(backup.Files))
+            throw new IOException("The selected backup changed. Refresh the backup list before deleting.");
+        cancellationToken.ThrowIfCancellationRequested();
+        // OnceScreen backups are flat; do not recursively traverse unexpected children or links.
+        if (Directory.EnumerateFileSystemEntries(dir).Any(p => !IsSafeFile(p)))
+            throw new IOException("The backup contains unexpected directories or links; it was not deleted.");
+        cancellationToken.ThrowIfCancellationRequested();
+        Directory.Delete(dir, recursive: true);
+    }
 
     private string ValidateBackupDirectory(BackupEntry backup)
     {

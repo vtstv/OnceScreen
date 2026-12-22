@@ -13,7 +13,7 @@ Replace Once Human loading screens with your own images on Windows.
 | Portable | Windows x64. No additional runtime. |
 | Framework-dependent | Windows x64 with the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0). Smaller download. |
 
-Windows 11 and [supported Windows 10 editions](https://learn.microsoft.com/dotnet/core/install/windows) are supported. Extract the ZIP to a writable folder and run `OnceScreen.exe`. No installer is needed. The app checks GitHub Releases on startup. If an update is available, open Settings and choose Update Now; your edition and data are preserved. You can also check manually. Settings and backups are kept in `%AppData%\OnceScreen`.
+Windows 11 and [supported Windows 10 editions](https://learn.microsoft.com/dotnet/core/install/windows) are supported. Extract the ZIP to a writable folder and run `OnceScreen.exe`. No installer is needed. The app checks GitHub Releases on startup. When an update is available, a centered dialog shows the changelog and lets you update or defer. Reopen it from Settings or check manually. Your edition and data are preserved. Settings and backups are kept in `%AppData%\OnceScreen`.
 
 ## Change a loading screen
 
@@ -33,11 +33,11 @@ For photos taken inside the game, use **Album**. Take a photo in Once Human, sav
 
 ## Collections and sharing
 
-Open **Collections** to create a named set of default loading screens. Check the intended stock screens; this cache also contains other game artwork. Add one image to all checked screens, or add the same number of images (paired by filename order). Review the previews and select which saved images to apply. You can also save an adjusted preview from Loading Screens into a collection.
+Open **Collections** to create a named set of default loading screens. Check the intended stock screens; this cache also contains other game artwork. Add one image to all checked screens, or add the same number of images (paired by filename order). Review the previews and select which saved images to apply. Both lists have Select all and Clear controls. Click a preview for a full-screen viewer (double-click the editable crop preview), then press Esc to return. You can also save an adjusted preview from Loading Screens into a collection.
 
 Export a set as a single `.oncescreen` file and send it directly to another player. Importing only saves the collection locally; it never changes the game. A collection contains the prepared PNG images and an integrity-checked manifest, not your original game images, installation paths, or backups. Images must match existing compatible full-HD default screens on the other installation.
 
-OnceScreen checks previously applied collection images for differences and missing files on startup and refresh. Review the saved set to reapply it after a game update; changes are never applied automatically. In **Backups**, Restore Originals restores the earliest available local backup for each screen in the currently selected installation and source mode. It is not necessarily the factory image. All current files are backed up before a batch applies or restores.
+OnceScreen checks previously applied collection images for differences and missing files on startup and refresh. Review the saved set to reapply it after a game update; changes are never applied automatically. In **Backups**, select individual backup revisions or use Select all and Clear. Restore selected accepts one revision per screen in the current installation and source; Delete selected requires explicit confirmation. Restore Originals restores the earliest available local backup for each screen in the currently selected installation and source mode. It is not necessarily the factory image. All current files are backed up before a batch applies or restores.
 
 ## Features
 

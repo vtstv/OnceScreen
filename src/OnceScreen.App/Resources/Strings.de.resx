@@ -233,7 +233,7 @@
     <value>Automatische Backups</value>
   </data>
   <data name="BackupsHint" xml:space="preserve">
-    <value>Vor jeder Änderung werden die originalen Albumdateien automatisch gesichert.</value>
+    <value>Vor jeder Änderung werden die aktuellen Bilddateien gesichert.</value>
   </data>
   <data name="BtnOpenBackupsFolder" xml:space="preserve">
     <value>Backup-Ordner öffnen</value>
@@ -403,5 +403,47 @@
   <data name="PackReviewChanged" xml:space="preserve"><value>Sammlung prüfen</value></data>
   <data name="PackDismissNotice" xml:space="preserve"><value>Ausblenden</value></data>
   <data name="PackTrackingFailed" xml:space="preserve"><value>Status für erneutes Anwenden nicht gespeichert: {0}</value></data>
+  <data name="PackSelectAll" xml:space="preserve"><value>Alle auswählen</value></data>
+  <data name="PackClearSelection" xml:space="preserve"><value>Auswahl aufheben</value></data>
+  <data name="PackSelectionCount" xml:space="preserve"><value>{0} von {1} ausgewählt</value></data>
+  <data name="PackRemoveSelected" xml:space="preserve"><value>Auswahl entfernen</value></data>
+  <data name="PackRemoveSelectedConfirm" xml:space="preserve"><value>{0} ausgewählte Bild(er) aus „{1}“ entfernen? Spieldateien und Sicherungen bleiben unverändert.</value></data>
+  <data name="PackRemovedSelected" xml:space="preserve"><value>{0} Bild(er) entfernt.</value></data>
+  <data name="BackupsSelectAll" xml:space="preserve"><value>Alle auswählen</value></data>
+  <data name="BackupsClearSelection" xml:space="preserve"><value>Auswahl aufheben</value></data>
+  <data name="BackupsSelectedCount" xml:space="preserve"><value>Ausgewählt: {0}</value></data>
+  <data name="BackupsSelectItem" xml:space="preserve"><value>Sicherung auswählen</value></data>
+  <data name="BackupsRestoreSelected" xml:space="preserve"><value>Auswahl wiederherstellen</value></data>
+  <data name="BackupsDeleteSelected" xml:space="preserve"><value>Auswahl löschen</value></data>
+  <data name="BackupsRestoreSelectedConfirm" xml:space="preserve"><value>{0} ausgewählte Sicherungsstände wiederherstellen ({1} geänderte Plätze)? Die aktuellen Dateien werden zuvor gesichert.</value></data>
+  <data name="BackupsRestoreSelectedDone" xml:space="preserve"><value>{0} ausgewählte Plätze wiederhergestellt.</value></data>
+  <data name="BackupsRestoreSelectedNoChanges" xml:space="preserve"><value>Die ausgewählten Sicherungsstände entsprechen bereits den aktuellen Dateien.</value></data>
+  <data name="BackupsRestoreConflict" xml:space="preserve"><value>Wählen Sie nur einen Sicherungsstand pro Bildschirm.</value></data>
+  <data name="BackupsRestoreScope" xml:space="preserve"><value>Ausgewählte Sicherungen müssen zur aktuellen Spielinstallation und Bildschirmquelle gehören.</value></data>
+  <data name="BackupsDeleteConfirm" xml:space="preserve"><value>{0} ausgewählte Sicherung(en) endgültig löschen? Die aktuellen Spieldateien bleiben unverändert. Gelöschte Sicherungen lassen sich nicht wiederherstellen.</value></data>
+  <data name="BackupsDeleteDone" xml:space="preserve"><value>{0} Sicherungen gelöscht.</value></data>
+  <data name="BackupsDeletePartial" xml:space="preserve"><value>Gelöscht: {0}; nicht gelöscht: {1}.</value></data>
+  <data name="UpdateDialogTitle" xml:space="preserve"><value>Update verfügbar</value></data>
+  <data name="UpdateDialogHeading" xml:space="preserve"><value>Eine neue Version ist verfügbar</value></data>
+  <data name="UpdateVersionInstalled" xml:space="preserve"><value>Installiert</value></data>
+  <data name="UpdateVersionAvailable" xml:space="preserve"><value>Verfügbar</value></data>
+  <data name="UpdateReleaseNotesHeading" xml:space="preserve"><value>Was ist neu</value></data>
+  <data name="UpdateNoReleaseNotes" xml:space="preserve"><value>Es wurden keine Versionshinweise bereitgestellt.</value></data>
+  <data name="BtnUpdateLater" xml:space="preserve"><value>Später</value></data>
+  <data name="BtnUpdateDetails" xml:space="preserve"><value>Update anzeigen</value></data>
+  <data name="UpdateDialogHint" xml:space="preserve"><value>Die Anwendung wird nach der Installation neu gestartet. Daten und Einstellungen bleiben erhalten.</value></data>
+  <data name="BtnUpdateNow" xml:space="preserve"><value>Jetzt aktualisieren</value></data>
+  <data name="ViewerOpen" xml:space="preserve"><value>Vollbildvorschau öffnen</value></data>
+  <data name="ViewerFullScreen" xml:space="preserve"><value>Vollbild</value></data>
+  <data name="ViewerCropOpen" xml:space="preserve"><value>Vollbildvorschau öffnen (Bild doppelt anklicken)</value></data>
+  <data name="ViewerTitle" xml:space="preserve"><value>Bildvorschau</value></data>
+  <data name="ViewerClose" xml:space="preserve"><value>Vorschau schließen (Esc)</value></data>
+  <data name="ViewerFit" xml:space="preserve"><value>Einpassen</value></data>
+  <data name="ViewerZoomIn" xml:space="preserve"><value>Vergrößern</value></data>
+  <data name="ViewerZoomOut" xml:space="preserve"><value>Verkleinern</value></data>
+  <data name="ViewerHint" xml:space="preserve"><value>Scrollen zum Zoomen · Ziehen zum Verschieben · Esc zum Schließen</value></data>
+  <data name="UpdatePackageUnavailable" xml:space="preserve"><value>Für diese Edition ist kein kompatibles Updatepaket verfügbar.</value></data>
+  <data name="UpdatePreparingInstall" xml:space="preserve"><value>Update wird geprüft und Neustart vorbereitet…</value></data>
+  <data name="BackupsDeleteCancelled" xml:space="preserve"><value>Nicht gelöscht: Vorgang abgebrochen.</value></data>
 </root>
 

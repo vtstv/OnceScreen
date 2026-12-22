@@ -166,12 +166,31 @@ public sealed class CollectionService
         return manifest;
     }
 
-    public async Task<CollectionManifest> RemoveScreenAsync(Guid id, string slotFileName, CancellationToken cancellationToken = default)
+    public Task<CollectionManifest> RemoveScreenAsync(Guid id, string slotFileName, CancellationToken cancellationToken = default)
+        => RemoveScreensAsync(id, [slotFileName], cancellationToken);
+
+    /// <summary>Remove exactly the selected members with a single manifest commit. No game
+    /// files are touched, and content shared by remaining members is preserved.</summary>
+    public async Task<CollectionManifest> RemoveScreensAsync(Guid id, IReadOnlyCollection<string> slotFileNames,
+        CancellationToken cancellationToken = default)
     {
-        var slot = NormalizeSlot(slotFileName);
+        ArgumentNullException.ThrowIfNull(slotFileNames);
+        if (slotFileNames.Count is < 1 or > MaxScreens)
+            throw new InvalidDataException("Invalid collection removal count.");
+        var selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in slotFileNames)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!selected.Add(NormalizeSlot(name)))
+                throw new InvalidDataException("Duplicate collection screen.");
+        }
+
         using var gate = await AcquireAsync(cancellationToken).ConfigureAwait(false);
         var old = await LoadCoreAsync(id, cancellationToken).ConfigureAwait(false);
-        var manifest = old with { Screens = old.Screens.Where(x => x.SlotFileName != slot).ToList() };
+        if (selected.Count != old.Screens.Count(screen => selected.Contains(screen.SlotFileName)))
+            throw new InvalidDataException("One or more selected screens are no longer in this collection.");
+
+        var manifest = old with { Screens = old.Screens.Where(screen => !selected.Contains(screen.SlotFileName)).ToList() };
         var directory = CollectionDirectory(id);
         await SaveManifestAsync(directory, manifest, cancellationToken).ConfigureAwait(false);
         CleanupUnreferenced(directory, old, manifest);

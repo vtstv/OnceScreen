@@ -49,7 +49,16 @@ public sealed class ImageOptimizerService : IImageOptimizerService
     }
 
     public Task<PreviewFrame> CreatePreviewAsync(
-        string sourceImagePath, ImageOptimizationOptions options, CancellationToken cancellationToken = default)
+        string sourceImagePath, ImageOptimizationOptions options, CancellationToken cancellationToken = default) =>
+        CreatePreviewAsync(sourceImagePath, options, 1200, cancellationToken);
+
+    /// <summary>A bounded, higher-resolution frame for the full-screen viewer.</summary>
+    public static Task<PreviewFrame> CreateDetailedPreviewAsync(
+        string sourceImagePath, ImageOptimizationOptions options, CancellationToken cancellationToken = default) =>
+        CreatePreviewAsync(sourceImagePath, options, 3840, cancellationToken);
+
+    private static Task<PreviewFrame> CreatePreviewAsync(
+        string sourceImagePath, ImageOptimizationOptions options, int maxSide, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceImagePath);
         ArgumentNullException.ThrowIfNull(options);
@@ -59,7 +68,7 @@ public sealed class ImageOptimizerService : IImageOptimizerService
             var dimensions = ReadDimensions(input);
             var (w, h) = options.GetTargetDimensions() ?? dimensions;
             ValidateDimensions(w, h);
-            var scale = Math.Min(1d, 1200d / Math.Max(w, h));
+            var scale = Math.Min(1d, (double)maxSide / Math.Max(w, h));
             var target = (Math.Max(1, (int)Math.Round(w * scale)), Math.Max(1, (int)Math.Round(h * scale)));
             // KeepOriginal uses downscaling only, never cropping to account for rounding.
             using var pipeline = MagicImageProcessor.BuildPipeline(input,

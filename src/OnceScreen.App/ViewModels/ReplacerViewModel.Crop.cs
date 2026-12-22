@@ -36,6 +36,8 @@ public sealed partial class ReplacerViewModel
 
     partial void OnCropChanged(ImageCrop? value) => _ = RefreshReplacementPreviewAsync(debounce: true);
 
+    internal ImageOptimizationOptions GetViewerOptions() => BuildOptions();
+
     [RelayCommand]
     private void ResetCrop() => Crop = null;
 }
