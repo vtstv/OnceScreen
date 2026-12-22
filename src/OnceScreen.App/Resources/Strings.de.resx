@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>OnceScreen</value>
+  </data>
+  <data name="AppSubtitle" xml:space="preserve">
+    <value>Once Human Ladebildschirm-Manager</value>
+  </data>
+  <data name="NavReplacer" xml:space="preserve">
+    <value>Ladebildschirme</value>
+  </data>
+  <data name="NavBackups" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="NavAbout" xml:space="preserve">
+    <value>Über</value>
+  </data>
+  <data name="GameInstallationHeader" xml:space="preserve">
+    <value>Spielinstallation (Steam / Loading Bay)</value>
+  </data>
+  <data name="BtnRefresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="BtnBrowseFolder" xml:space="preserve">
+    <value>Ordner wählen...</value>
+  </data>
+  <data name="NoInstallationDetected" xml:space="preserve">
+    <value>Keine Once Human-Installation automatisch gefunden. Klicke auf 'Ordner wählen...', um das Spiel- oder photo_local-Verzeichnis auszuwählen.</value>
+  </data>
+  <data name="AlbumSlotsHeader" xml:space="preserve">
+    <value>In-Game Album-Slots (photo_local)</value>
+  </data>
+  <data name="AlbumSlotsHint" xml:space="preserve">
+    <value>Mache zuerst ein Platzhalter-Foto in Once Human und wähle es unten zum Ersetzen aus.</value>
+  </data>
+  <data name="NoSlotsFound" xml:space="preserve">
+    <value>Keine Albumfotos in photo_local gefunden. Öffne Once Human, mache ein Foto im Kameramodus, schließe das Spiel und klicke auf Aktualisieren.</value>
+  </data>
+  <data name="SlotFilesLabel" xml:space="preserve">
+    <value>Datei(en)</value>
+  </data>
+  <data name="SlotCountSummary" xml:space="preserve">
+    <value>Zeige {0} von {1} (neueste zuerst)</value>
+  </data>
+  <data name="FilteredSlotCountSummary" xml:space="preserve">
+    <value>OnceScreen-Slots: {0}</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="FilterOnceScreenOnly" xml:space="preserve">
+    <value>OnceScreen</value>
+  </data>
+  <data name="PinSlotTooltip" xml:space="preserve">
+    <value>Als OnceScreen-Slot anheften oder lösen</value>
+  </data>
+  <data name="NoFilteredSlotsFound" xml:space="preserve">
+    <value>Noch keine OnceScreen- oder angehefteten Slots. Wechsle zu „Alle" und markiere Slots mit ★ oder ersetze zuerst ein Foto.</value>
+  </data>
+  <data name="SlotBadgeReplaced" xml:space="preserve">
+    <value>OnceScreen</value>
+  </data>
+  <data name="LabelMaxVisibleSlots" xml:space="preserve">
+    <value>Max. sichtbare Albumfotos</value>
+  </data>
+  <data name="MaxVisibleSlotsHint" xml:space="preserve">
+    <value>Zeigt die neuesten Fotos zuerst an (1–500, Standard: 20).</value>
+  </data>
+  <data name="GuideHeader" xml:space="preserve">
+    <value>So setzt du einen Ladebildschirm in Once Human</value>
+  </data>
+  <data name="GuideStep1" xml:space="preserve">
+    <value>1. Foto aufnehmen: Tab halten → Kamera → Foto machen → Save to Once Human Album.</value>
+  </data>
+  <data name="GuideStep2" xml:space="preserve">
+    <value>2. Album öffnen: N drücken (oder über das Kameramenü) und das Foto auswählen.</value>
+  </data>
+  <data name="GuideStep3" xml:space="preserve">
+    <value>3. Zuweisen: Unten rechts (neben dem Chat) auf das Karten-Symbol mit Sanduhr klicken.</value>
+  </data>
+  <data name="GuideStep4" xml:space="preserve">
+    <value>4. Cloud-Upload: Falls es nicht klappt oder nicht erscheint, Upload to Cloud wählen.</value>
+  </data>
+  <data name="GuideStep5" xml:space="preserve">
+    <value>5. Höhere Chance: Markiere 15+ eigene Fotos, damit sie häufiger als Standardbilder erscheinen.</value>
+  </data>
+  <data name="UpdatesHeader" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="UpdatesCurrentVersion" xml:space="preserve">
+    <value>Aktuelle Version</value>
+  </data>
+  <data name="BtnCheckForUpdates" xml:space="preserve">
+    <value>Nach Updates suchen</value>
+  </data>
+  <data name="BtnInstallUpdate" xml:space="preserve">
+    <value>Update herunterladen &amp; installieren</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Suche auf GitHub Releases nach Updates...</value>
+  </data>
+  <data name="UpdateUpToDate" xml:space="preserve">
+    <value>Du verwendest bereits die neueste Version.</value>
+  </data>
+  <data name="UpdateNoReleases" xml:space="preserve">
+    <value>Noch keine Releases auf GitHub veröffentlicht. Du nutzt die neueste Version.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Neue Version verfügbar: v{0}</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Update wird heruntergeladen... {0}%</value>
+  </data>
+  <data name="UpdateError" xml:space="preserve">
+    <value>Update konnte nicht geprüft oder geladen werden. Bitte Internetverbindung prüfen.</value>
+  </data>
+  <data name="SourceImageHeader" xml:space="preserve">
+    <value>Eigenes Bild &amp; Optimierung</value>
+  </data>
+  <data name="DropImageHint" xml:space="preserve">
+    <value>Bild hierher ziehen (PNG, JPG, WebP, BMP) oder zum Auswählen klicken</value>
+  </data>
+  <data name="BtnChooseImage" xml:space="preserve">
+    <value>Bild auswählen...</value>
+  </data>
+  <data name="LabelResolutionPreset" xml:space="preserve">
+    <value>Zielauflösung</value>
+  </data>
+  <data name="LabelFitMode" xml:space="preserve">
+    <value>Skalierungsmodus</value>
+  </data>
+  <data name="LabelQuantize" xml:space="preserve">
+    <value>PNG-Dateigröße optimieren (256-Farben adaptive Palette)</value>
+  </data>
+  <data name="PresetFullHd" xml:space="preserve">
+    <value>1920 × 1080 (16:9 Full HD)</value>
+  </data>
+  <data name="PresetQhd" xml:space="preserve">
+    <value>2560 × 1440 (16:9 QHD)</value>
+  </data>
+  <data name="PresetUhd4K" xml:space="preserve">
+    <value>3840 × 2160 (16:9 4K UHD)</value>
+  </data>
+  <data name="PresetUltrawide" xml:space="preserve">
+    <value>3440 × 1440 (21:9 Ultrawide)</value>
+  </data>
+  <data name="PresetMonitorNative" xml:space="preserve">
+    <value>Native Monitorauflösung</value>
+  </data>
+  <data name="PresetKeepOriginal" xml:space="preserve">
+    <value>Originalauflösung beibehalten</value>
+  </data>
+  <data name="FitSmartCrop" xml:space="preserve">
+    <value>Zentrierter Zuschnitt (Bildschirm füllen)</value>
+  </data>
+  <data name="FitPadLetterbox" xml:space="preserve">
+    <value>Einpassen mit schwarzen Balken (Letterbox)</value>
+  </data>
+  <data name="BtnApplyReplacement" xml:space="preserve">
+    <value>Backup erstellen &amp; Ladebildschirm ersetzen</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Bereit</value>
+  </data>
+  <data name="StatusWorking" xml:space="preserve">
+    <value>Bild wird optimiert und Backup wird erstellt...</value>
+  </data>
+  <data name="StatusReplaceSuccess" xml:space="preserve">
+    <value>Erfolg! Backup erstellt und Ladebildschirm ersetzt ({0}×{1}, {2}).</value>
+  </data>
+  <data name="ErrorGameRunningTitle" xml:space="preserve">
+    <value>Once Human läuft gerade</value>
+  </data>
+  <data name="ErrorGameRunningMessage" xml:space="preserve">
+    <value>Bitte schließe Once Human, bevor du Ladebildschirm-Dateien ersetzt oder wiederherstellst.</value>
+  </data>
+  <data name="ErrorSelectSlotAndImage" xml:space="preserve">
+    <value>Bitte wähle zuerst sowohl einen Album-Slot als auch ein eigenes Bild aus.</value>
+  </data>
+  <data name="ErrorBackupFailed" xml:space="preserve">
+    <value>Backup fehlgeschlagen — Vorgang zur Sicherheit abgebrochen: {0}</value>
+  </data>
+  <data name="ErrorImageFailed" xml:space="preserve">
+    <value>Bildverarbeitung fehlgeschlagen: {0}</value>
+  </data>
+  <data name="ErrorWriteFailed" xml:space="preserve">
+    <value>Fehler beim Schreiben der Zieldateien: {0}</value>
+  </data>
+  <data name="ErrorBackupNotFound" xml:space="preserve">
+    <value>Backup-Dateien wurden nicht gefunden: {0}</value>
+  </data>
+  <data name="BackupsHeader" xml:space="preserve">
+    <value>Automatische Backups</value>
+  </data>
+  <data name="BackupsHint" xml:space="preserve">
+    <value>Vor jeder Änderung werden die originalen Albumdateien automatisch gesichert.</value>
+  </data>
+  <data name="BtnOpenBackupsFolder" xml:space="preserve">
+    <value>Backup-Ordner öffnen</value>
+  </data>
+  <data name="BtnRestore" xml:space="preserve">
+    <value>Wiederherstellen</value>
+  </data>
+  <data name="BtnDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="NoBackupsYet" xml:space="preserve">
+    <value>Noch keine Backups vorhanden.</value>
+  </data>
+  <data name="StatusRestoreSuccess" xml:space="preserve">
+    <value>Backup erfolgreich wiederhergestellt.</value>
+  </data>
+  <data name="StatusBackupDeleted" xml:space="preserve">
+    <value>Backup gelöscht.</value>
+  </data>
+  <data name="SettingsHeader" xml:space="preserve">
+    <value>Anwendungseinstellungen</value>
+  </data>
+  <data name="LabelLanguage" xml:space="preserve">
+    <value>Oberflächensprache</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Standardmäßig wird deine Systemsprache verwendet (Englisch, Deutsch oder Russisch).</value>
+  </data>
+  <data name="LabelDefaultPreset" xml:space="preserve">
+    <value>Standard-Auflösung</value>
+  </data>
+  <data name="LabelDefaultFitMode" xml:space="preserve">
+    <value>Standard-Skalierungsmodus</value>
+  </data>
+  <data name="LabelDefaultQuantize" xml:space="preserve">
+    <value>PNG-Größenoptimierung standardmäßig aktivieren</value>
+  </data>
+  <data name="BtnSaveSettings" xml:space="preserve">
+    <value>Einstellungen speichern</value>
+  </data>
+  <data name="StatusSettingsSaved" xml:space="preserve">
+    <value>Einstellungen gespeichert.</value>
+  </data>
+  <data name="AboutHeader" xml:space="preserve">
+    <value>Über OnceScreen</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Passe die Ladebilder von Once Human für Steam oder Loading Bay an. OnceScreen skaliert dein Bild und sichert das Original vor dem Ersetzen.</value>
+  </data>
+  <data name="AboutAuthorLabel" xml:space="preserve">
+    <value>Autor &amp; Copyright</value>
+  </data>
+  <data name="AboutAuthorValue" xml:space="preserve">
+    <value>Copyright © 2026 Murr</value>
+  </data>
+  <data name="AboutGitHubLabel" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="AboutVersionLabel" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="AboutLicenseLabel" xml:space="preserve">
+    <value>Lizenz</value>
+  </data>
+  <data name="AboutLicenseValue" xml:space="preserve">
+    <value>MIT-Lizenz</value>
+  </data>
+  <data name="AboutDisclaimer" xml:space="preserve">
+    <value>OnceScreen ändert ausschließlich ausgewählte lokale Ladebilder und Albumfotos. Es ist ein unabhängiges Fan-Tool ohne Verbindung zu Starry Studio oder NetEase Games.</value>
+  </data>
+  <data name="DefaultScreensLabel" xml:space="preserve"><value>Standard-Ladebilder</value></data>
+  <data name="DefaultScreensHint" xml:space="preserve"><value>Full-HD-Kandidaten aus gaia/images. Bitte die Vorschau prüfen: Der Ordner enthält auch andere Grafiken. Keine Albumauswahl nötig.</value></data>
+  <data name="DefaultScreensEmpty" xml:space="preserve"><value>Keine passenden PNGs in der gewählten Installation. Das Spiel normal starten, damit der Cache gefüllt wird, und vor dem Bearbeiten schließen.</value></data>
+  <data name="DefaultScreenWritten" xml:space="preserve"><value>Lokales PNG ersetzt und Original gesichert. Prüfe das Ergebnis im Spiel.</value></data>
+  <data name="ScreenSourceAlbum" xml:space="preserve"><value>Album</value></data>
+  <data name="ThemeLabel" xml:space="preserve"><value>Darstellung</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Wie Windows</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Hell</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="ThemeHint" xml:space="preserve"><value>Wird sofort angewendet. Zum Beibehalten Einstellungen speichern.</value></data>
+  <data name="SourceDefaultShort" xml:space="preserve"><value>Standard-Ladebilder</value></data>
+  <data name="PreviewOriginal" xml:space="preserve"><value>Original</value></data>
+  <data name="PreviewCompare" xml:space="preserve"><value>Vorher / nachher</value></data>
+  <data name="PreviewAfter" xml:space="preserve"><value>Nach dem Ersetzen</value></data>
+  <data name="PreviewNoTarget" xml:space="preserve"><value>Wähle ein Ladebild aus der Liste.</value></data>
+  <data name="PreviewNoPhoto" xml:space="preserve"><value>Wähle ein Foto oder ziehe es hierher.</value></data>
+  <data name="PreviewRendering" xml:space="preserve"><value>Vorschau wird erstellt…</value></data>
+  <data name="PreviewInvalid" xml:space="preserve"><value>Bild konnte nicht geöffnet werden. Wähle eine andere Datei.</value></data>
+  <data name="AdvancedFit" xml:space="preserve"><value>Bildanpassung und Ausgabe</value></data>
+  <data name="BackupOnApply" xml:space="preserve"><value>Das Original wird vor dem Ersetzen gesichert.</value></data>
+  <data name="GaiaFixedOutput" xml:space="preserve"><value>Das Spielbild bleibt ein 1920 × 1080 PNG.</value></data>
+  <data name="PreviewTargetFormat" xml:space="preserve"><value>PNG · {0} × {1}</value></data>
+  <data name="AboutWebsiteLabel" xml:space="preserve"><value>Webseite</value></data>
+</root>
+

@@ -1,0 +1,35 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.nupkg
+*.snupkg
+publish/
+
+## Local releases & archives
+release/
+*.zip
+
+## Agent / local tooling instructions (do not publish to GitHub)
+AGENTS.md
+**/AGENTS.md
+
+## JetBrains Rider
+.idea/
+*.sln.iml
+
+## OS files
+Thumbs.db
+.DS_Store
+
+## Local prototypes and settings
+design/
+*.pdb
+*.log
+.env
+.env.*

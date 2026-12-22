@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore and audit dependencies
+        run: dotnet restore OnceScreen.sln -warnaserror:NU1903,NU1904
+      - name: Build
+        run: dotnet build OnceScreen.sln -c Release --no-restore
+      - name: Test
+        run: dotnet test OnceScreen.sln -c Release --no-build --verbosity normal
+

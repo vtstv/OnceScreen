@@ -1,0 +1,25 @@
+<!--
+  Copyright (c) 2026 Murr (https://github.com/vtstv)
+  Licensed under the MIT License.
+-->
+<Project>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Author & Copyright Metadata -->
+    <Authors>Murr</Authors>
+    <Company>Murr</Company>
+    <Product>OnceScreen</Product>
+    <Copyright>Copyright (c) 2026 Murr (https://github.com/vtstv)</Copyright>
+    <RepositoryUrl>https://github.com/vtstv</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/vtstv</PackageProjectUrl>
+    <Version>1.1.1</Version>
+    <AssemblyVersion>1.1.1.0</AssemblyVersion>
+    <FileVersion>1.1.1.0</FileVersion>
+  </PropertyGroup>
+</Project>

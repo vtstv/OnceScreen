@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>OnceScreen</value>
+  </data>
+  <data name="AppSubtitle" xml:space="preserve">
+    <value>Менеджер экранов загрузки Once Human</value>
+  </data>
+  <data name="NavReplacer" xml:space="preserve">
+    <value>Экраны загрузки</value>
+  </data>
+  <data name="NavBackups" xml:space="preserve">
+    <value>Бэкапы</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="NavAbout" xml:space="preserve">
+    <value>О программе</value>
+  </data>
+  <data name="GameInstallationHeader" xml:space="preserve">
+    <value>Установка игры (Steam / Loading Bay)</value>
+  </data>
+  <data name="BtnRefresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="BtnBrowseFolder" xml:space="preserve">
+    <value>Выбрать папку...</value>
+  </data>
+  <data name="NoInstallationDetected" xml:space="preserve">
+    <value>Установка Once Human не найдена автоматически. Нажмите «Выбрать папку...», чтобы указать папку игры или photo_local.</value>
+  </data>
+  <data name="AlbumSlotsHeader" xml:space="preserve">
+    <value>Слоты внутриигрового альбома (photo_local)</value>
+  </data>
+  <data name="AlbumSlotsHint" xml:space="preserve">
+    <value>Сделайте снимок-болванку в Once Human, затем выберите его ниже для замены.</value>
+  </data>
+  <data name="NoSlotsFound" xml:space="preserve">
+    <value>В папке photo_local не найдено снимков. Откройте Once Human, сделайте фото в режиме камеры, закройте игру и нажмите «Обновить».</value>
+  </data>
+  <data name="SlotFilesLabel" xml:space="preserve">
+    <value>файл(ов)</value>
+  </data>
+  <data name="SlotCountSummary" xml:space="preserve">
+    <value>Показано {0} из {1} (сначала новые)</value>
+  </data>
+  <data name="FilteredSlotCountSummary" xml:space="preserve">
+    <value>Слотов OnceScreen: {0}</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="FilterOnceScreenOnly" xml:space="preserve">
+    <value>Только OnceScreen</value>
+  </data>
+  <data name="PinSlotTooltip" xml:space="preserve">
+    <value>Закрепить или открепить слот для OnceScreen</value>
+  </data>
+  <data name="NoFilteredSlotsFound" xml:space="preserve">
+    <value>Пока нет закреплённых или заменённых через OnceScreen слотов. Переключитесь на «Все» и отметьте нужные слоты звёздочкой ★.</value>
+  </data>
+  <data name="SlotBadgeReplaced" xml:space="preserve">
+    <value>OnceScreen</value>
+  </data>
+  <data name="LabelMaxVisibleSlots" xml:space="preserve">
+    <value>Максимум отображаемых фото альбома</value>
+  </data>
+  <data name="MaxVisibleSlotsHint" xml:space="preserve">
+    <value>Показывает самые новые фото сверху (1–500, по умолчанию: 20).</value>
+  </data>
+  <data name="GuideHeader" xml:space="preserve">
+    <value>Как поставить скриншот на экран загрузки в Once Human</value>
+  </data>
+  <data name="GuideStep1" xml:space="preserve">
+    <value>1. Сделайте снимок: зажмите Tab → Камера → сделайте фото → Save to Once Human Album.</value>
+  </data>
+  <data name="GuideStep2" xml:space="preserve">
+    <value>2. Откройте альбом: нажмите N (или через меню камеры) и выберите нужный снимок.</value>
+  </data>
+  <data name="GuideStep3" xml:space="preserve">
+    <value>3. Назначьте экран загрузки: нажмите иконку карты с песочными часами справа внизу (рядом с чатом).</value>
+  </data>
+  <data name="GuideStep4" xml:space="preserve">
+    <value>4. Облако при необходимости: если не срабатывает или не показывается, выберите Upload to Cloud.</value>
+  </data>
+  <data name="GuideStep5" xml:space="preserve">
+    <value>5. Повысьте шанс: отметьте ~15+ своих фото, чтобы они появлялись чаще стандартных экранов.</value>
+  </data>
+  <data name="UpdatesHeader" xml:space="preserve">
+    <value>Обновления</value>
+  </data>
+  <data name="UpdatesCurrentVersion" xml:space="preserve">
+    <value>Текущая версия</value>
+  </data>
+  <data name="BtnCheckForUpdates" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
+  <data name="BtnInstallUpdate" xml:space="preserve">
+    <value>Скачать и установить</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Проверка обновлений на GitHub Releases...</value>
+  </data>
+  <data name="UpdateUpToDate" xml:space="preserve">
+    <value>У вас установлена последняя версия.</value>
+  </data>
+  <data name="UpdateNoReleases" xml:space="preserve">
+    <value>На GitHub пока нет опубликованных релизов. У вас актуальная версия.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Доступна новая версия: v{0}</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Загрузка обновления... {0}%</value>
+  </data>
+  <data name="UpdateError" xml:space="preserve">
+    <value>Не удалось проверить или скачать обновление. Проверьте подключение к интернету.</value>
+  </data>
+  <data name="SourceImageHeader" xml:space="preserve">
+    <value>Своё изображение и оптимизация</value>
+  </data>
+  <data name="DropImageHint" xml:space="preserve">
+    <value>Перетащите картинку сюда (PNG, JPG, WebP, BMP) или нажмите для выбора</value>
+  </data>
+  <data name="BtnChooseImage" xml:space="preserve">
+    <value>Выбрать картинку...</value>
+  </data>
+  <data name="LabelResolutionPreset" xml:space="preserve">
+    <value>Целевое разрешение</value>
+  </data>
+  <data name="LabelFitMode" xml:space="preserve">
+    <value>Режим масштабирования</value>
+  </data>
+  <data name="LabelQuantize" xml:space="preserve">
+    <value>Оптимизировать размер PNG (адаптивная палитра 256 цветов)</value>
+  </data>
+  <data name="PresetFullHd" xml:space="preserve">
+    <value>1920 × 1080 (16:9 Full HD)</value>
+  </data>
+  <data name="PresetQhd" xml:space="preserve">
+    <value>2560 × 1440 (16:9 QHD)</value>
+  </data>
+  <data name="PresetUhd4K" xml:space="preserve">
+    <value>3840 × 2160 (16:9 4K UHD)</value>
+  </data>
+  <data name="PresetUltrawide" xml:space="preserve">
+    <value>3440 × 1440 (21:9 Ultrawide)</value>
+  </data>
+  <data name="PresetMonitorNative" xml:space="preserve">
+    <value>Родное разрешение монитора</value>
+  </data>
+  <data name="PresetKeepOriginal" xml:space="preserve">
+    <value>Оставить исходное разрешение</value>
+  </data>
+  <data name="FitSmartCrop" xml:space="preserve">
+    <value>Умная обрезка по центру (на весь экран)</value>
+  </data>
+  <data name="FitPadLetterbox" xml:space="preserve">
+    <value>Вписать с чёрными полями (Letterbox)</value>
+  </data>
+  <data name="BtnApplyReplacement" xml:space="preserve">
+    <value>Сделать бэкап и заменить экран загрузки</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="StatusWorking" xml:space="preserve">
+    <value>Оптимизация изображения и создание бэкапа...</value>
+  </data>
+  <data name="StatusReplaceSuccess" xml:space="preserve">
+    <value>Готово! Бэкап создан, экран загрузки заменён ({0}×{1}, {2}).</value>
+  </data>
+  <data name="ErrorGameRunningTitle" xml:space="preserve">
+    <value>Игра Once Human сейчас запущена</value>
+  </data>
+  <data name="ErrorGameRunningMessage" xml:space="preserve">
+    <value>Пожалуйста, закройте Once Human перед заменой или восстановлением файлов экрана загрузки.</value>
+  </data>
+  <data name="ErrorSelectSlotAndImage" xml:space="preserve">
+    <value>Сначала выберите слот альбома и своё изображение.</value>
+  </data>
+  <data name="ErrorBackupFailed" xml:space="preserve">
+    <value>Не удалось создать бэкап — замена отменена для безопасности: {0}</value>
+  </data>
+  <data name="ErrorImageFailed" xml:space="preserve">
+    <value>Ошибка обработки изображения: {0}</value>
+  </data>
+  <data name="ErrorWriteFailed" xml:space="preserve">
+    <value>Не удалось записать файлы: {0}</value>
+  </data>
+  <data name="ErrorBackupNotFound" xml:space="preserve">
+    <value>Файлы бэкапа не найдены: {0}</value>
+  </data>
+  <data name="BackupsHeader" xml:space="preserve">
+    <value>Автоматические бэкапы</value>
+  </data>
+  <data name="BackupsHint" xml:space="preserve">
+    <value>Перед каждой заменой оригинальные файлы альбома автоматически сохраняются.</value>
+  </data>
+  <data name="BtnOpenBackupsFolder" xml:space="preserve">
+    <value>Открыть папку бэкапов</value>
+  </data>
+  <data name="BtnRestore" xml:space="preserve">
+    <value>Восстановить</value>
+  </data>
+  <data name="BtnDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="NoBackupsYet" xml:space="preserve">
+    <value>Бэкапов пока нет.</value>
+  </data>
+  <data name="StatusRestoreSuccess" xml:space="preserve">
+    <value>Бэкап успешно восстановлен.</value>
+  </data>
+  <data name="StatusBackupDeleted" xml:space="preserve">
+    <value>Бэкап удалён.</value>
+  </data>
+  <data name="SettingsHeader" xml:space="preserve">
+    <value>Настройки приложения</value>
+  </data>
+  <data name="LabelLanguage" xml:space="preserve">
+    <value>Язык интерфейса</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>По умолчанию выбирается системный язык (английский, немецкий или русский).</value>
+  </data>
+  <data name="LabelDefaultPreset" xml:space="preserve">
+    <value>Разрешение по умолчанию</value>
+  </data>
+  <data name="LabelDefaultFitMode" xml:space="preserve">
+    <value>Режим масштабирования по умолчанию</value>
+  </data>
+  <data name="LabelDefaultQuantize" xml:space="preserve">
+    <value>Оптимизировать размер PNG по умолчанию</value>
+  </data>
+  <data name="BtnSaveSettings" xml:space="preserve">
+    <value>Сохранить настройки</value>
+  </data>
+  <data name="StatusSettingsSaved" xml:space="preserve">
+    <value>Настройки сохранены.</value>
+  </data>
+  <data name="AboutHeader" xml:space="preserve">
+    <value>О программе OnceScreen</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Меняйте заставки Once Human в Steam или Loading Bay. OnceScreen подгоняет изображение и сохраняет оригинал перед заменой.</value>
+  </data>
+  <data name="AboutAuthorLabel" xml:space="preserve">
+    <value>Автор и копирайт</value>
+  </data>
+  <data name="AboutAuthorValue" xml:space="preserve">
+    <value>Copyright © 2026 Murr</value>
+  </data>
+  <data name="AboutGitHubLabel" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="AboutVersionLabel" xml:space="preserve">
+    <value>Версия</value>
+  </data>
+  <data name="AboutLicenseLabel" xml:space="preserve">
+    <value>Лицензия</value>
+  </data>
+  <data name="AboutLicenseValue" xml:space="preserve">
+    <value>MIT License</value>
+  </data>
+  <data name="AboutDisclaimer" xml:space="preserve">
+    <value>OnceScreen изменяет только выбранные локальные заставки и фотографии альбома. Это независимая фанатская утилита, не связанная со Starry Studio или NetEase Games.</value>
+  </data>
+  <data name="DefaultScreensLabel" xml:space="preserve"><value>Штатные заставки</value></data>
+  <data name="DefaultScreensHint" xml:space="preserve"><value>Кандидаты Full HD из gaia/images. Проверь превью: в папке есть и другие изображения. Выбор в альбоме не нужен.</value></data>
+  <data name="DefaultScreensEmpty" xml:space="preserve"><value>Подходящих PNG в выбранной установке нет. Запусти игру обычным способом, чтобы заполнить кэш, и закрой её перед заменой.</value></data>
+  <data name="DefaultScreenWritten" xml:space="preserve"><value>Локальный PNG заменён, оригинал сохранён. Проверь результат в игре.</value></data>
+  <data name="ScreenSourceAlbum" xml:space="preserve"><value>Альбом</value></data>
+  <data name="ThemeLabel" xml:space="preserve"><value>Оформление</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Как в Windows</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Светлая</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="ThemeHint" xml:space="preserve"><value>Тема меняется сразу. Чтобы сохранить выбор, нажми «Сохранить».</value></data>
+  <data name="SourceDefaultShort" xml:space="preserve"><value>Штатные заставки</value></data>
+  <data name="PreviewOriginal" xml:space="preserve"><value>Оригинал</value></data>
+  <data name="PreviewCompare" xml:space="preserve"><value>До / после</value></data>
+  <data name="PreviewAfter" xml:space="preserve"><value>После замены</value></data>
+  <data name="PreviewNoTarget" xml:space="preserve"><value>Выбери заставку в списке.</value></data>
+  <data name="PreviewNoPhoto" xml:space="preserve"><value>Выбери фото или перетащи его сюда.</value></data>
+  <data name="PreviewRendering" xml:space="preserve"><value>Готовлю предпросмотр…</value></data>
+  <data name="PreviewInvalid" xml:space="preserve"><value>Не удалось открыть изображение. Выбери другой файл.</value></data>
+  <data name="AdvancedFit" xml:space="preserve"><value>Подгонка и формат</value></data>
+  <data name="BackupOnApply" xml:space="preserve"><value>Оригинал сохраняется перед заменой.</value></data>
+  <data name="GaiaFixedOutput" xml:space="preserve"><value>Игровой файл останется PNG 1920 × 1080.</value></data>
+  <data name="PreviewTargetFormat" xml:space="preserve"><value>PNG · {0} × {1}</value></data>
+  <data name="AboutWebsiteLabel" xml:space="preserve"><value>Сайт</value></data>
+</root>
+

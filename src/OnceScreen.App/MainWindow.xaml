@@ -1,0 +1,665 @@
+<!--
+  Copyright (c) 2026 Murr (https://github.com/vtstv)
+  Licensed under the MIT License.
+-->
+<ui:FluentWindow x:Class="OnceScreen.App.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:vm="clr-namespace:OnceScreen.App.ViewModels"
+                 xmlns:controls="clr-namespace:OnceScreen.App.Controls"
+                 xmlns:services="clr-namespace:OnceScreen.App.Services"
+                 xmlns:models="clr-namespace:OnceScreen.Core.Models;assembly=OnceScreen.Core"
+                 Title="OnceScreen"
+                 Width="1200"
+                 Height="780"
+                 MinWidth="760"
+                 MinHeight="585"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round"
+                 Icon="pack://application:,,,/OnceScreen;component/Assets/OnceScreen.ico"
+                 Background="{DynamicResource OnceWindowBrush}"
+                 Foreground="{DynamicResource OnceTextBrush}">
+
+
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <ui:TitleBar Title="OnceScreen" ShowMaximize="True" ShowMinimize="True">
+      <ui:TitleBar.Icon><ui:ImageIcon Source="pack://application:,,,/OnceScreen;component/Assets/OnceScreen.png"/></ui:TitleBar.Icon>
+    </ui:TitleBar>
+    <Border Grid.Row="1" Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="0,0,0,1" Padding="14,6">
+      <WrapPanel>
+
+        <ui:Button Margin="0,0,6,0" Padding="12,7" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Replacer}">
+          <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Appearance" Value="Transparent"/>
+            <Style.Triggers><DataTrigger Binding="{Binding IsReplacerActive}" Value="True">
+              <Setter Property="Background" Value="{DynamicResource OnceSelectedBrush}"/>
+              <Setter Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+            </DataTrigger></Style.Triggers>
+          </Style></ui:Button.Style>
+          <StackPanel Orientation="Horizontal"><Path Data="{StaticResource OnceImageGlyph}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource OnceAccentBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[NavReplacer]}"/></StackPanel>
+        </ui:Button>
+        <ui:Button Margin="0,0,6,0" Padding="12,7" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Backups}">
+          <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Appearance" Value="Transparent"/>
+            <Style.Triggers><DataTrigger Binding="{Binding IsBackupsActive}" Value="True">
+              <Setter Property="Background" Value="{DynamicResource OnceSelectedBrush}"/>
+              <Setter Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+            </DataTrigger></Style.Triggers>
+          </Style></ui:Button.Style>
+          <StackPanel Orientation="Horizontal"><Path Data="{StaticResource OnceHistoryGlyph}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource OnceAccentBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[NavBackups]}"/></StackPanel>
+        </ui:Button>
+        <ui:Button Margin="0,0,6,0" Padding="12,7" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Settings}">
+          <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Appearance" Value="Transparent"/>
+            <Style.Triggers><DataTrigger Binding="{Binding IsSettingsActive}" Value="True">
+              <Setter Property="Background" Value="{DynamicResource OnceSelectedBrush}"/>
+              <Setter Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+            </DataTrigger></Style.Triggers>
+          </Style></ui:Button.Style>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[NavSettings]}"/>
+            <Ellipse Width="6" Height="6" Margin="6,0,0,0" VerticalAlignment="Center"
+                     Fill="{DynamicResource OnceAccentBrush}"
+                     Visibility="{Binding Settings.HasUpdate, Converter={StaticResource BoolToVisibility}}"
+                     ToolTip="{Binding Settings.UpdateStatusMessage}" />
+          </StackPanel>
+        </ui:Button>
+        <ui:Button Margin="0,0,6,0" Padding="12,7" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.About}">
+          <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+            <Setter Property="Appearance" Value="Transparent"/>
+            <Style.Triggers><DataTrigger Binding="{Binding IsAboutActive}" Value="True">
+              <Setter Property="Background" Value="{DynamicResource OnceSelectedBrush}"/>
+              <Setter Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+            </DataTrigger></Style.Triggers>
+          </Style></ui:Button.Style>
+          <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[NavAbout]}"/>
+        </ui:Button>
+      </WrapPanel>
+    </Border>
+    <Grid Grid.Row="2" Margin="16,12">
+      <Grid Visibility="{Binding IsReplacerActive, Converter={StaticResource BoolToVisibility}}">
+        <Grid DataContext="{Binding Replacer}">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <Border Background="{DynamicResource OnceCardBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,9">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <WrapPanel Margin="0,0,14,0" VerticalAlignment="Center" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                <RadioButton GroupName="ScreenSource" Margin="0,0,13,0" IsChecked="{Binding UseDefaultScreens, Mode=OneWay}" Command="{Binding ShowDefaultScreensCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[SourceDefaultShort]}"/>
+                <RadioButton GroupName="ScreenSource" IsChecked="{Binding ShowAlbumGuide, Mode=OneWay}" Command="{Binding ShowAlbumScreensCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ScreenSourceAlbum]}"/>
+              </WrapPanel>
+              <ComboBox Grid.Column="1" Margin="0,0,7,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Installations}" SelectedItem="{Binding SelectedInstallation}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[GameInstallationHeader]}">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}" ToolTip="{Binding GameRootPath}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+              <ui:Button Grid.Column="2" Margin="0,0,6,0" Command="{Binding RefreshSlotsCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnRefresh]}"/>
+              <ui:Button Grid.Column="3" Command="{Binding BrowseGameFolderCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                <StackPanel Orientation="Horizontal"><Path Data="{StaticResource OnceFolderGlyph}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource OnceAccentBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnBrowseFolder]}"/></StackPanel>
+              </ui:Button>
+            </Grid>
+          </Border>
+          <Border Grid.Row="1" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Background="{DynamicResource OnceCardBrush}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="276"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Border Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="0,0,1,0" Padding="9">
+                <Grid>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                  <TextBlock Text="{Binding SlotHeader}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="2,2,2,6"/>
+                  <WrapPanel Grid.Row="1" Margin="0,0,0,5">
+                    <ui:Button Command="{Binding ShowAllSlotsCommand}" Padding="7,4" Margin="0,0,5,0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[FilterAll]}"/>
+                    <ui:Button Command="{Binding ShowOnceScreenSlotsCommand}" Padding="7,4" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[FilterOnceScreenOnly]}"/>
+                  </WrapPanel>
+                  <ListBox Grid.Row="2" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" ItemsSource="{Binding PhotoSlots}" SelectedItem="{Binding SelectedSlot}" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLength="1" VirtualizingPanel.CacheLengthUnit="Page" ScrollViewer.CanContentScroll="True">
+                    <ListBox.ItemContainerStyle>
+                      <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Foreground" Value="{DynamicResource OnceTextBrush}"/>
+                        <Setter Property="Padding" Value="3"/>
+                        <Setter Property="Template">
+                          <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                              <Border x:Name="ItemBorder" Padding="{TemplateBinding Padding}" Margin="0,1"
+                                      Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="5">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                              </Border>
+                              <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                  <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource OnceCardBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                  <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource OnceSelectedBrush}"/>
+                                  <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                  <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+                                </Trigger>
+                              </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                          </Setter.Value>
+                        </Setter>
+                      </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate><DataTemplate>
+                      <Grid Margin="0,2,9,2" ToolTip="{Binding DisplayName}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <Border Width="74" Height="42" CornerRadius="4" Background="{DynamicResource OnceMediaBrush}" ClipToBounds="True">
+                          <controls:SlotThumbnail Slot="{Binding Slot}" Stretch="UniformToFill"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0">
+                          <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding TotalSizeBytes, Converter={StaticResource FileSizeConverter}}" FontSize="10" Foreground="{DynamicResource OnceMutedTextBrush}"/>
+                        </StackPanel>
+                        <ui:Button Grid.Column="2" Padding="4,2" Appearance="Transparent" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PinSlotTooltip]}"
+                                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PinSlotTooltip]}" Command="{Binding DataContext.TogglePinSlotCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}">
+                          <Path Width="13" Height="13" Stretch="Uniform" Stroke="{DynamicResource OnceMutedTextBrush}" StrokeThickness="1.4" Data="M 10,1 L 13,7 19,8 15,13 16,19 10,16 4,19 5,13 1,8 7,7 Z">
+                            <Path.Style><Style TargetType="Path"><Setter Property="Fill" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsPinned}" Value="True"><Setter Property="Fill" Value="{DynamicResource OnceAccentBrush}"/></DataTrigger></Style.Triggers></Style></Path.Style>
+                          </Path>
+                        </ui:Button>
+                      </Grid>
+                    </DataTemplate></ListBox.ItemTemplate>
+                  </ListBox>
+                  <TextBlock Grid.Row="2" Visibility="{Binding HasNoSlots, Converter={StaticResource BoolToVisibility}}" Text="{Binding EmptySlotsMessage}" TextWrapping="Wrap" Foreground="{DynamicResource OnceMutedTextBrush}" Margin="5"/>
+                </Grid>
+              </Border>
+              <Grid Grid.Column="1" Margin="14,9,14,10">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,8">
+                  <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <RadioButton GroupName="PreviewMode" Command="{Binding ViewOriginalCommand}" IsChecked="{Binding ShowOriginalOnly, Mode=OneWay}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PreviewOriginal]}" Margin="0,0,10,0"/>
+                    <RadioButton GroupName="PreviewMode" Command="{Binding ViewComparisonCommand}" IsChecked="{Binding ShowComparison, Mode=OneWay}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PreviewCompare]}"/>
+                  </WrapPanel>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding SelectedSlot.DisplayName}" FontWeight="SemiBold" FontSize="17" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding ActiveFolder}" ToolTip="{Binding ActiveFolder}" FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DockPanel>
+                <Border Grid.Row="1" Background="{DynamicResource OnceCanvasBrush}" CornerRadius="6" Padding="8">
+                  <UniformGrid Rows="1">
+                    <Grid Margin="0,0,3,0">
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                      <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PreviewOriginal]}" FontSize="12" Margin="1,0,0,5"/>
+                      <Border Grid.Row="1" Background="{DynamicResource OnceMediaBrush}" CornerRadius="4">
+                        <Image Source="{Binding SelectedSlot.PrimaryFilePath, Converter={StaticResource FilePathToPreview}}" Stretch="Uniform"/>
+                      </Border>
+                      <TextBlock Grid.Row="1" Visibility="{Binding HasNoSlots, Converter={StaticResource BoolToVisibility}}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PreviewNoTarget]}" Foreground="White"/>
+                    </Grid>
+                    <Grid Margin="3,0,0,0" Visibility="{Binding ShowComparison, Converter={StaticResource BoolToVisibility}}">
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                      <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PreviewAfter]}" FontSize="12" Margin="1,0,0,5"/>
+                      <Border Grid.Row="1" Background="{DynamicResource OnceMediaBrush}" CornerRadius="4" AllowDrop="True"
+                              DragOver="ImageDropZone_DragOver" Drop="ImageDropZone_Drop" MouseLeftButtonDown="ImageDropZone_MouseLeftButtonDown">
+                        <Grid>
+                          <Image Source="{Binding ReplacementPreview}" Stretch="Uniform"/>
+                          <TextBlock Text="{Binding ComparisonNote}" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" Margin="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style><Style TargetType="TextBlock">
+                              <Setter Property="Visibility" Value="Collapsed"/>
+                              <Style.Triggers><DataTrigger Binding="{Binding ReplacementPreview}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                            </Style></TextBlock.Style>
+                          </TextBlock>
+                        </Grid>
+                      </Border>
+                    </Grid>
+                  </UniformGrid>
+                </Border>
+                <Expander Grid.Row="2" Header="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AdvancedFit]}" Margin="0,7,0,0">
+                  <WrapPanel Margin="0,4,0,0">
+                    <ComboBox IsEnabled="{Binding UseDefaultScreens, Converter={StaticResource InverseBool}}" SelectedValuePath="Tag" SelectedValue="{Binding SelectedPreset}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LabelResolutionPreset]}" MinWidth="148" Margin="0,0,6,4">
+                      <ComboBoxItem Tag="{x:Static models:ResolutionPreset.FullHd16x9}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetFullHd]}"/>
+                      <ComboBoxItem Tag="{x:Static models:ResolutionPreset.Qhd16x9}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetQhd]}"/>
+                      <ComboBoxItem Tag="{x:Static models:ResolutionPreset.Uhd4K16x9}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetUhd4K]}"/>
+                      <ComboBoxItem Tag="{x:Static models:ResolutionPreset.Ultrawide21x9}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetUltrawide]}"/>
+                      <ComboBoxItem Tag="{x:Static models:ResolutionPreset.MonitorNative}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetMonitorNative]}"/>
+                      <ComboBoxItem Tag="{x:Static models:ResolutionPreset.KeepOriginal}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetKeepOriginal]}"/>
+                    </ComboBox>
+                    <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding SelectedFitMode}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LabelFitMode]}" MinWidth="148" Margin="0,0,6,4">
+                      <ComboBoxItem Tag="{x:Static models:ImageFitMode.SmartCrop}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[FitSmartCrop]}"/>
+                      <ComboBoxItem Tag="{x:Static models:ImageFitMode.PadLetterbox}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[FitPadLetterbox]}"/>
+                    </ComboBox>
+                    <CheckBox IsChecked="{Binding EnableQuantization}" IsEnabled="{Binding UseDefaultScreens, Converter={StaticResource InverseBool}}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LabelDefaultQuantize]}" Margin="0,0,6,4"/>
+                    <TextBlock Visibility="{Binding UseDefaultScreens, Converter={StaticResource BoolToVisibility}}" Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[GaiaFixedOutput]}" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap" Margin="2,0,0,4"/>
+                  </WrapPanel>
+                </Expander>
+              </Grid>
+            </Grid>
+          </Border>
+          <Border Grid.Row="2" Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Margin="0,9,0,0" Padding="10">
+            <DockPanel>
+              <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+                <ui:Button Command="{Binding ChooseImageCommand}" Margin="0,0,7,0" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnChooseImage]}"/>
+                <ui:Button Command="{Binding ApplyReplacementCommand}" Appearance="Primary" IsEnabled="{Binding CanReplace}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnApplyReplacement]}"/>
+              </WrapPanel>
+              <Grid VerticalAlignment="Center">
+                <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BackupOnApply]}" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap">
+                  <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding HasStatusBanner}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+                <TextBlock Visibility="{Binding HasStatusBanner, Converter={StaticResource BoolToVisibility}}" Text="{Binding StatusMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
+                  <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource OnceSuccessBrush}"/><Style.Triggers>
+                    <DataTrigger Binding="{Binding IsErrorStatus}" Value="True"><Setter Property="Foreground" Value="{DynamicResource OnceErrorBrush}"/></DataTrigger>
+                  </Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+              </Grid>
+            </DockPanel>
+          </Border>
+        </Grid>
+      </Grid>
+        <!-- SECTION 2: BACKUPS -->
+        <Grid Visibility="{Binding IsBackupsActive, Converter={StaticResource BoolToVisibility}}">
+          <Grid DataContext="{Binding Backups}">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BackupsHeader]}"
+                         FontSize="18"
+                         FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BackupsHint]}"
+                         FontSize="12"
+                         Foreground="{DynamicResource OnceMutedTextBrush}"
+                         TextWrapping="Wrap"
+                         Margin="0,4,0,0" />
+            </StackPanel>
+
+            <ui:Button Grid.Column="1"
+                       VerticalAlignment="Center"
+                       Command="{Binding OpenBackupsFolderCommand}"
+                       Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnOpenBackupsFolder]}" />
+          </Grid>
+
+          <Border Grid.Row="1"
+                  Background="{DynamicResource OnceCardBrush}"
+                  BorderBrush="{DynamicResource OnceCardBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="12">
+            <Grid>
+              <ListBox ItemsSource="{Binding Backups}"
+                       Background="Transparent"
+                       BorderThickness="0">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                          <ContentPresenter />
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="{DynamicResource OnceSurfaceBrush}"
+                            BorderBrush="{DynamicResource OnceCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12"
+                            Margin="0,0,0,8">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                          <TextBlock Text="{Binding SlotDisplayName}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding LocalTimestamp}"
+                                     FontSize="11"
+                                     Foreground="{DynamicResource OnceMutedTextBrush}" />
+                          <TextBlock Text="{Binding TargetPhotoLocalPath}"
+                                     FontSize="11"
+                                     Foreground="{DynamicResource OnceMutedTextBrush}"
+                                     TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <ui:Button Grid.Column="1"
+                                   Appearance="Primary"
+                                   Margin="8,0"
+                                   Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                   CommandParameter="{Binding}"
+                                   Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnRestore]}" />
+
+                        <ui:Button Grid.Column="2"
+                                   Appearance="Danger"
+                                   Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                   CommandParameter="{Binding}"
+                                   Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnDelete]}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <TextBlock Visibility="{Binding HasNoBackups, Converter={StaticResource BoolToVisibility}}"
+                         Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[NoBackupsYet]}"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         Foreground="{DynamicResource OnceMutedTextBrush}" />
+            </Grid>
+          </Border>
+
+          <Border Grid.Row="2"
+                  Visibility="{Binding HasStatusBanner, Converter={StaticResource BoolToVisibility}}"
+                  CornerRadius="8"
+                  Padding="14,10"
+                  Margin="0,12,0,0"
+                  Background="{DynamicResource OnceSurfaceBrush}">
+            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Foreground" Value="{DynamicResource OnceSuccessBrush}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsErrorStatus}" Value="True">
+                      <Setter Property="Foreground" Value="{DynamicResource OnceErrorBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Border>
+          </Grid>
+        </Grid>
+
+        <!-- SECTION 3: SETTINGS -->
+        <ScrollViewer Visibility="{Binding IsSettingsActive, Converter={StaticResource BoolToVisibility}}"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="0,0,6,0">
+          <Border DataContext="{Binding Settings}"
+                  VerticalAlignment="Top"
+                  Background="{DynamicResource OnceCardBrush}"
+                  BorderBrush="{DynamicResource OnceCardBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="16">
+
+            <StackPanel MaxWidth="1040" HorizontalAlignment="Stretch">
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[SettingsHeader]}"
+                         FontSize="18"
+                         FontWeight="SemiBold"
+                         Margin="0,0,0,7" />
+
+
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="12">
+                  <StackPanel>
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LabelLanguage]}"
+                         FontWeight="Medium"
+                         Margin="0,0,0,4" />
+              <ComboBox ItemsSource="{Binding Languages}"
+                        SelectedItem="{Binding SelectedLanguage}"
+                        DisplayMemberPath="NativeName"
+                        Margin="0,0,0,4" />
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LanguageHint]}"
+                         FontSize="11"
+                         Foreground="{DynamicResource OnceMutedTextBrush}"
+                         Margin="0,0,0,8" />
+
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeLabel]}" FontWeight="Medium" Margin="0,0,0,4"/>
+              <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Appearance}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeLabel]}" Margin="0,0,0,4">
+                <ComboBoxItem Tag="{x:Static models:AppearanceMode.System}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeSystem]}"/>
+                <ComboBoxItem Tag="{x:Static models:AppearanceMode.Light}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeLight]}"/>
+                <ComboBoxItem Tag="{x:Static models:AppearanceMode.Dark}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeDark]}"/>
+              </ComboBox>
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeHint]}" FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,7"/>
+
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="12">
+                  <StackPanel>
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LabelDefaultPreset]}"
+                         FontWeight="Medium"
+                         Margin="0,0,0,4" />
+              <ComboBox SelectedValuePath="Tag"
+                        SelectedValue="{Binding DefaultResolutionPreset}"
+                        Margin="0,0,0,7">
+                <ComboBoxItem Tag="{x:Static models:ResolutionPreset.FullHd16x9}"
+                              Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetFullHd]}" />
+                <ComboBoxItem Tag="{x:Static models:ResolutionPreset.Qhd16x9}"
+                              Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetQhd]}" />
+                <ComboBoxItem Tag="{x:Static models:ResolutionPreset.Uhd4K16x9}"
+                              Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetUhd4K]}" />
+                <ComboBoxItem Tag="{x:Static models:ResolutionPreset.Ultrawide21x9}"
+                              Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetUltrawide]}" />
+                <ComboBoxItem Tag="{x:Static models:ResolutionPreset.MonitorNative}"
+                              Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetMonitorNative]}" />
+                <ComboBoxItem Tag="{x:Static models:ResolutionPreset.KeepOriginal}"
+                              Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PresetKeepOriginal]}" />
+              </ComboBox>
+
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LabelDefaultFitMode]}"
+                         FontWeight="Medium"
+                         Margin="0,0,0,4" />
+              <ComboBox SelectedValuePath="Tag"
+                        SelectedValue="{Binding DefaultFitMode}"
+                        Margin="0,0,0,7">
+                <ComboBoxItem Tag="{x:Static models:ImageFitMode.SmartCrop}"
+                              Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[FitSmartCrop]}" />
+                <ComboBoxItem Tag="{x:Static models:ImageFitMode.PadLetterbox}"
+                              Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[FitPadLetterbox]}" />
+              </ComboBox>
+
+              <CheckBox IsChecked="{Binding EnableQuantization}"
+                        Margin="0,0,0,7">
+                <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LabelDefaultQuantize]}"
+                           TextWrapping="Wrap" />
+              </CheckBox>
+
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[LabelMaxVisibleSlots]}"
+                         FontWeight="Medium"
+                         Margin="0,0,0,4" />
+              <ui:NumberBox Value="{Binding MaxVisibleSlots, Mode=TwoWay}"
+                            Minimum="1"
+                            Maximum="500"
+                            SmallChange="5"
+                            LargeChange="20"
+                            SpinButtonPlacementMode="Inline"
+                            ClearButtonEnabled="False"
+                            MaxWidth="200"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,4" />
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[MaxVisibleSlotsHint]}"
+                         FontSize="11"
+                         Foreground="{DynamicResource OnceMutedTextBrush}"
+                         TextWrapping="Wrap"
+                         Margin="0,0,0,5" />
+
+
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <StackPanel Margin="0,9,0,0">
+              <ui:Button Appearance="Primary"
+                         Command="{Binding SaveSettingsCommand}"
+                         Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnSaveSettings]}" />
+
+              <TextBlock Visibility="{Binding HasStatusBanner, Converter={StaticResource BoolToVisibility}}"
+                         Text="{Binding StatusMessage}"
+                         Foreground="{DynamicResource OnceSuccessBrush}"
+                         Margin="0,5,0,0" />
+
+
+              </StackPanel>
+              <Border Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,10,0,0">
+                <StackPanel>
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[UpdatesHeader]}"
+                         FontSize="16"
+                         FontWeight="SemiBold"
+                         Margin="0,0,0,6" />
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[UpdatesCurrentVersion]}"
+                           FontSize="12"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+                <TextBlock Text=": v"
+                           FontSize="12"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+                <TextBlock Text="{x:Static vm:SettingsViewModel.CurrentVersion}"
+                           FontSize="12"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+              </StackPanel>
+
+              <ui:Button Appearance="Secondary"
+                         IsEnabled="{Binding CanCheckForUpdates}"
+                         Command="{Binding CheckForUpdatesCommand}"
+                         Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnCheckForUpdates]}" />
+
+              <TextBlock Visibility="{Binding HasUpdateStatus, Converter={StaticResource BoolToVisibility}}"
+                         Text="{Binding UpdateStatusMessage}"
+                         TextWrapping="Wrap"
+                         Margin="0,10,0,0">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource OnceTextBrush}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsUpdateError}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource OnceErrorBrush}" />
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource OnceSuccessBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+
+              <Border Visibility="{Binding ShowUpdateAvailablePanel, Converter={StaticResource BoolToVisibility}}"
+                      Background="{DynamicResource OnceSurfaceBrush}"
+                      BorderBrush="{DynamicResource OnceAccentBrush}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="12"
+                      Margin="0,10,0,0">
+                <StackPanel>
+                  <TextBlock Text="{Binding ReleaseNotes}"
+                             TextWrapping="Wrap"
+                             FontSize="12"
+                             Foreground="{DynamicResource OnceTextBrush}"
+                             Margin="0,0,0,5" />
+                  <ProgressBar Value="{Binding UpdateDownloadProgress}"
+                               Minimum="0"
+                               Maximum="100"
+                               Height="6"
+                               Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVisibility}}"
+                               Margin="0,0,0,5" />
+                  <ui:Button Appearance="Primary"
+                             IsEnabled="{Binding IsUpdating, Converter={StaticResource InverseBool}}"
+                             Command="{Binding ApplyUpdateCommand}"
+                             Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnInstallUpdate]}" />
+                </StackPanel>
+              </Border>
+
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+
+        <!-- SECTION 4: ABOUT -->
+        <ScrollViewer Visibility="{Binding IsAboutActive, Converter={StaticResource BoolToVisibility}}"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="0,0,6,0">
+          <Border DataContext="{Binding About}"
+                  VerticalAlignment="Top"
+                  Background="{DynamicResource OnceCardBrush}"
+                  BorderBrush="{DynamicResource OnceCardBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="24">
+            <StackPanel MaxWidth="620" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutHeader]}"
+                         FontSize="22"
+                         FontWeight="Bold"
+                         Margin="0,0,0,10" />
+
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutDescription]}"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource OnceTextBrush}"
+                         LineHeight="22"
+                         Margin="0,0,0,20" />
+
+              <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="160" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="32" />
+                  <RowDefinition Height="32" />
+                  <RowDefinition Height="32" />
+                  <RowDefinition Height="32" />
+                  <RowDefinition Height="32" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutAuthorLabel]}"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+                <TextBlock Grid.Row="0" Grid.Column="1"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutAuthorValue]}"
+                           FontWeight="SemiBold" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutGitHubLabel]}"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+                <ui:Button Grid.Row="1" Grid.Column="1"
+                           Appearance="Transparent"
+                           BorderThickness="0"
+                           Padding="0"
+                           HorizontalAlignment="Left"
+                           Command="{Binding OpenGitHubCommand}"
+                           Content="{x:Static vm:AboutViewModel.GitHubUrl}"
+                           Foreground="{DynamicResource OnceAccentBrush}" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutWebsiteLabel]}"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+                <ui:Button Grid.Row="2" Grid.Column="1"
+                           Appearance="Transparent"
+                           BorderThickness="0"
+                           Padding="0"
+                           HorizontalAlignment="Left"
+                           Command="{Binding OpenWebsiteCommand}"
+                           Content="{x:Static vm:AboutViewModel.WebsiteUrl}"
+                           Foreground="{DynamicResource OnceAccentBrush}" />
+
+                <TextBlock Grid.Row="3" Grid.Column="0"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutVersionLabel]}"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{x:Static vm:AboutViewModel.Version}" />
+
+                <TextBlock Grid.Row="4" Grid.Column="0"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutLicenseLabel]}"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+                <TextBlock Grid.Row="4" Grid.Column="1"
+                           Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutLicenseValue]}" />
+              </Grid>
+
+              <Border Background="{DynamicResource OnceSurfaceBrush}"
+                      BorderBrush="{DynamicResource OnceCardBorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="8"
+                      Padding="14">
+                <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[AboutDisclaimer]}"
+                           TextWrapping="Wrap"
+                           FontSize="12"
+                           Foreground="{DynamicResource OnceMutedTextBrush}" />
+              </Border>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+    </Grid>
+  </Grid>
+</ui:FluentWindow>

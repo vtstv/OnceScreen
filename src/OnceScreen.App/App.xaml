@@ -1,0 +1,43 @@
+<!--
+  Copyright (c) 2026 Murr (https://github.com/vtstv)
+  Licensed under the MIT License.
+-->
+<Application x:Class="OnceScreen.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:converters="clr-namespace:OnceScreen.App.Converters">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ui:ThemesDictionary Theme="Light" />
+        <ui:ControlsDictionary />
+      </ResourceDictionary.MergedDictionaries>
+
+      <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+      <converters:InverseBoolConverter x:Key="InverseBool" />
+      <converters:FilePathToImageSourceConverter x:Key="FilePathToImage" DecodePixelWidth="224" />
+      <converters:FileSizeConverter x:Key="FileSizeConverter" />
+
+      <SolidColorBrush x:Key="OnceWindowBrush" Color="#F7F9FC" />
+      <SolidColorBrush x:Key="OnceSurfaceBrush" Color="#EEF2F6" />
+      <SolidColorBrush x:Key="OnceCardBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="OnceCardBorderBrush" Color="#CDD5DF" />
+      <SolidColorBrush x:Key="OnceAccentBrush" Color="#214F87" />
+      <SolidColorBrush x:Key="OnceMutedTextBrush" Color="#4E6073" />
+      <SolidColorBrush x:Key="OnceTextBrush" Color="#1B2837" />
+      <SolidColorBrush x:Key="OnceCanvasBrush" Color="#E7EDF3" />
+      <SolidColorBrush x:Key="OnceSelectedBrush" Color="#DCEBFB" />
+      <SolidColorBrush x:Key="OnceSuccessBrush" Color="#215B43" />
+      <SolidColorBrush x:Key="OnceWarningBrush" Color="#7B4B08" />
+      <SolidColorBrush x:Key="OnceErrorBrush" Color="#922F31" />
+      <SolidColorBrush x:Key="OnceMediaBrush" Color="#222932" />
+      <converters:FilePathToImageSourceConverter x:Key="FilePathToPreview" DecodePixelWidth="1600" />
+      <!-- Simple single-stroke interface glyphs, not game artwork. -->
+      <Geometry x:Key="OnceImageGlyph">M 2,3 H 18 V 16 H 2 Z M 4,13 L 8,9 11,12 15,7 17,10</Geometry>
+      <Geometry x:Key="OnceHistoryGlyph">M 4,6 A 7,7 0 1 1 3,13 M 4,6 V 2 M 4,6 H 8 M 10,5 V 10 L 13,12</Geometry>
+      <Geometry x:Key="OnceCompareGlyph">M 2,4 H 18 V 16 H 2 Z M 10,2 V 18 M 4,13 L 7,9 9,11 M 11,13 L 14,8 17,12</Geometry>
+      <Geometry x:Key="OnceFolderGlyph">M 2,6 H 8 L 10,8 H 18 V 16 H 2 Z M 2,6 V 4 H 8</Geometry>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

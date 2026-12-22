@@ -1,0 +1,21 @@
+<!--
+  Copyright (c) 2026 Murr (https://github.com/vtstv)
+  Licensed under the MIT License.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>OnceScreen.Core</RootNamespace>
+    <AssemblyName>OnceScreen.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OnceScreen.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PhotoSauce.MagicScaler" />
+    <PackageReference Include="PhotoSauce.NativeCodecs.Libwebp" />
+  </ItemGroup>
+</Project>
+
