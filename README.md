@@ -4,6 +4,8 @@ Replace Once Human loading screens with your own images on Windows.
 
 [Download the latest release](https://github.com/vtstv/OnceScreen/releases/latest) · [Project website](https://oh.murr.li/)
 
+![OnceScreen - original and replacement loading screen preview](docs/screenshots/once-screen.png)
+
 ## Download
 
 | Edition | Requirements |
