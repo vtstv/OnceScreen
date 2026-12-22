@@ -42,9 +42,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _enableQuantization;
 
     [ObservableProperty]
-    private int _maxVisibleSlots = 20;
-
-    [ObservableProperty]
     private string _statusMessage = string.Empty;
 
     [ObservableProperty]
@@ -113,7 +110,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         DefaultResolutionPreset = settings.DefaultResolutionPreset;
         DefaultFitMode = settings.DefaultFitMode;
         EnableQuantization = settings.EnableQuantization;
-        MaxVisibleSlots = Math.Clamp(settings.MaxVisibleSlots, 1, 500);
     }
 
     partial void OnSelectedLanguageChanged(LanguageOption value)
@@ -129,15 +125,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveSettingsAsync(CancellationToken cancellationToken = default)
     {
-        MaxVisibleSlots = Math.Clamp(MaxVisibleSlots, 1, 500);
-
         var current = await _settingsService.LoadAsync(cancellationToken);
         current.LanguageCode = SelectedLanguage.Code;
         current.Appearance = Appearance;
         current.DefaultResolutionPreset = DefaultResolutionPreset;
         current.DefaultFitMode = DefaultFitMode;
         current.EnableQuantization = EnableQuantization;
-        current.MaxVisibleSlots = MaxVisibleSlots;
 
         await _settingsService.SaveAsync(current, cancellationToken);
 

@@ -167,8 +167,15 @@ public sealed class ScreenReplacerService : IScreenReplacerService
 
         try
         {
-            await _backupService.RestoreBackupAsync(backup, cancellationToken).ConfigureAwait(false);
+            if (_backupService is BackupService verified)
+                await verified.RestoreBackupAsync(backup, _processGuard, cancellationToken).ConfigureAwait(false);
+            else
+                await _backupService.RestoreBackupAsync(backup, cancellationToken).ConfigureAwait(false);
             return OperationResult.Ok();
+        }
+        catch (GameRunningDuringRestoreException ex)
+        {
+            return OperationResult.Fail(OperationErrorCode.GameIsRunning, ex.Message);
         }
         catch (DirectoryNotFoundException ex)
         {

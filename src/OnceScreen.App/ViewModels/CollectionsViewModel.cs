@@ -1,0 +1,364 @@
+// -----------------------------------------------------------------------------
+// Copyright (c) 2026 Murr (https://github.com/vtstv)
+// Licensed under the MIT License. See LICENSE file in the project root.
+// -----------------------------------------------------------------------------
+
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Win32;
+using OnceScreen.App.Services;
+using OnceScreen.Core.Models;
+using OnceScreen.Core.Services;
+
+namespace OnceScreen.App.ViewModels;
+
+public sealed partial class CollectionCandidate(PhotoSlot slot) : ObservableObject
+{
+    public PhotoSlot Slot { get; } = slot;
+    public string Name => Slot.DisplayName;
+    public string CurrentPath => Slot.PrimaryFilePath;
+    [ObservableProperty] private bool _chosen;
+}
+
+public sealed partial class CollectionEntryRow(CollectionScreen screen, string imagePath, PhotoSlot? current, BatchScreenState state) : ObservableObject
+{
+    public CollectionScreen Screen { get; } = screen;
+    public string Name => Screen.SlotFileName;
+    public string ImagePath { get; } = imagePath;
+    public string? CurrentPath => current?.PrimaryFilePath;
+    public BatchScreenState State { get; } = state;
+    public string Status => LocalizationService.Instance["PackState" + State];
+    [ObservableProperty] private bool _chosen = true;
+}
+
+public sealed partial class CollectionsViewModel(
+    CollectionService store,
+    AppliedCollectionTracker tracker,
+    BatchScreenService batch,
+    IPhotoSlotService slots,
+    IImageOptimizerService optimizer,
+    ReplacerViewModel replacer) : ObservableObject
+{
+    private static LocalizationService Loc => LocalizationService.Instance;
+    public ObservableCollection<CollectionManifest> Packs { get; } = [];
+    public ObservableCollection<CollectionCandidate> Candidates { get; } = [];
+    public ObservableCollection<CollectionEntryRow> Entries { get; } = [];
+    public string? Folder => replacer.SelectedInstallation is { } installation
+        ? DefaultScreenFiles.ForAlbumFolder(installation.PhotoLocalPath) : null;
+    public string InstallationLabel => replacer.SelectedInstallation?.DisplayName ?? Loc["PackNoInstallation"];
+    public event Func<Task>? GameFilesChangedAsync;
+
+    [ObservableProperty] private bool _isBusy;
+    [ObservableProperty] private string _status = "";
+    [ObservableProperty] private string _packName = "";
+    [ObservableProperty] private CollectionManifest? _selectedPack;
+    [ObservableProperty] private CollectionCandidate? _selectedCandidate;
+    [ObservableProperty] private CollectionEntryRow? _selectedEntry;
+    [ObservableProperty] private string? _currentPreviewPath;
+    [ObservableProperty] private string? _plannedPreviewPath;
+    private bool _selecting;
+    private int _reapplyCheckVersion;
+    private Guid? _reapplyPack;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReapplyNotice))]
+    private string _reapplyNotice = "";
+    public bool HasReapplyNotice => !string.IsNullOrEmpty(ReapplyNotice);
+
+    public async Task CheckPreviouslyAppliedAsync()
+    {
+        var version = ++_reapplyCheckVersion;
+        ReapplyNotice = "";
+        _reapplyPack = null;
+        if (Folder is not { } folder) return;
+        try
+        {
+            var differences = await tracker.DetectDifferencesAsync(folder);
+            if (differences.Count == 0) return;
+            var packs = (await store.ListAsync()).ToDictionary(p => p.Id);
+            var active = differences.Where(d => packs.TryGetValue(d.Expectation.PackId, out var pack)
+                && pack.Screens.Any(s => s.SlotFileName.Equals(d.Expectation.FileName, StringComparison.OrdinalIgnoreCase)
+                    && s.Sha256.Equals(d.Expectation.Sha256, StringComparison.OrdinalIgnoreCase))).ToList();
+            if (version != _reapplyCheckVersion || !string.Equals(folder, Folder, StringComparison.OrdinalIgnoreCase) || active.Count == 0) return;
+            _reapplyPack = active[0].Expectation.PackId;
+            ReapplyNotice = Loc.Format("PackReapplyNotice", active.Count);
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+    }
+
+    [RelayCommand]
+    private Task ShowReapplyAsync() => RunAsync(async () =>
+    {
+        if (_reapplyPack is { } id) await ReloadAsync(id);
+    });
+
+    [RelayCommand]
+    private Task DismissReapplyAsync() => RunAsync(async () =>
+    {
+        if (Folder is { } folder) await tracker.ForgetAsync(folder);
+        await CheckPreviouslyAppliedAsync();
+    });
+
+    public async Task ForgetAppliedAsync(string folder, string? fileName)
+    {
+        if (!Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)).Equals("images", StringComparison.OrdinalIgnoreCase)) return;
+        try
+        {
+            await tracker.ForgetAsync(folder, fileName);
+            await CheckPreviouslyAppliedAsync();
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+    }
+
+    partial void OnSelectedCandidateChanged(CollectionCandidate? value)
+    {
+        if (value is null) return;
+        SelectedEntry = null;
+        CurrentPreviewPath = value.CurrentPath;
+        PlannedPreviewPath = Entries.FirstOrDefault(e => e.Name.Equals(value.Name, StringComparison.OrdinalIgnoreCase))?.ImagePath;
+    }
+
+    partial void OnSelectedEntryChanged(CollectionEntryRow? value)
+    {
+        if (value is null) return;
+        SelectedCandidate = null;
+        CurrentPreviewPath = value.CurrentPath;
+        PlannedPreviewPath = value.ImagePath;
+    }
+
+    partial void OnSelectedPackChanged(CollectionManifest? value)
+    {
+        if (_selecting) return;
+        Entries.Clear();
+        PackName = value?.Name ?? "";
+        _ = RunAsync(async () => await LoadEntriesAsync());
+    }
+
+    private async Task RunAsync(Func<Task> operation)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        Status = "";
+        try { await operation(); }
+        catch (OperationCanceledException) { Status = Loc["PackCancelled"]; }
+        catch (Exception ex) { Status = Loc.Format("PackError", ex.Message); }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
+    public Task RefreshAsync() => RunAsync(async () =>
+    {
+        OnPropertyChanged(nameof(Folder));
+        OnPropertyChanged(nameof(InstallationLabel));
+        await LoadCandidatesAsync();
+        await CheckPreviouslyAppliedAsync();
+        await ReloadAsync(SelectedPack?.Id ?? _reapplyPack);
+    });
+
+    private async Task LoadCandidatesAsync()
+    {
+        var checkedNames = Candidates.Where(c => c.Chosen).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Candidates.Clear();
+        SelectedCandidate = null;
+        if (Folder is not { } folder) return;
+        var found = await slots.ScanSlotsAsync(folder);
+        foreach (var slot in found.OrderBy(s => s.DisplayName, StringComparer.OrdinalIgnoreCase))
+            Candidates.Add(new CollectionCandidate(slot) { Chosen = checkedNames.Contains(slot.DisplayName) });
+    }
+
+    private async Task ReloadAsync(Guid? selectId = null)
+    {
+        var items = await store.ListAsync();
+        _selecting = true;
+        try
+        {
+            Packs.Clear();
+            foreach (var item in items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase))
+                Packs.Add(item);
+            SelectedPack = Packs.FirstOrDefault(p => p.Id == selectId) ?? Packs.FirstOrDefault();
+            PackName = SelectedPack?.Name ?? "";
+        }
+        finally { _selecting = false; }
+        await LoadEntriesAsync();
+    }
+
+    private async Task LoadEntriesAsync()
+    {
+        var priorName = SelectedEntry?.Name;
+        var priorChecks = Entries.ToDictionary(e => e.Name, e => e.Chosen, StringComparer.OrdinalIgnoreCase);
+        Entries.Clear();
+        SelectedEntry = null;
+        CurrentPreviewPath = null;
+        PlannedPreviewPath = null;
+        if (SelectedPack is not { } pack) return;
+        var inputs = new List<BatchScreenItem>();
+        foreach (var screen in pack.Screens)
+        {
+            var path = await store.GetVerifiedImagePathAsync(pack.Id, screen.SlotFileName);
+            inputs.Add(new BatchScreenItem(screen.SlotFileName, path, screen.Sha256));
+        }
+        var states = Folder is { } folder
+            ? (await batch.InspectAsync(folder, inputs)).ToDictionary(s => s.FileName, s => s.State, StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, BatchScreenState>(StringComparer.OrdinalIgnoreCase);
+        foreach (var input in inputs)
+        {
+            var screen = pack.Screens.First(s => s.SlotFileName.Equals(input.FileName, StringComparison.OrdinalIgnoreCase));
+            var slot = Candidates.FirstOrDefault(c => c.Name.Equals(input.FileName, StringComparison.OrdinalIgnoreCase))?.Slot;
+            var state = states.GetValueOrDefault(input.FileName, BatchScreenState.Missing);
+            Entries.Add(new CollectionEntryRow(screen, input.SourceImagePath, slot, state)
+            { Chosen = priorChecks.GetValueOrDefault(input.FileName, true) });
+        }
+        SelectedEntry = Entries.FirstOrDefault(e => e.Name == priorName) ?? Entries.FirstOrDefault();
+    }
+
+    [RelayCommand]
+    private Task CreateAsync() => RunAsync(async () =>
+    {
+        if (string.IsNullOrWhiteSpace(PackName)) { Status = Loc["PackEnterName"]; return; }
+        var created = await store.CreateAsync(PackName.Trim());
+        await ReloadAsync(created.Id);
+        Status = Loc["PackSaved"];
+    });
+
+    [RelayCommand]
+    private Task RenameAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack || string.IsNullOrWhiteSpace(PackName)) { Status = Loc["PackEnterName"]; return; }
+        await store.RenameAsync(pack.Id, PackName.Trim());
+        await ReloadAsync(pack.Id);
+        Status = Loc["PackSaved"];
+    });
+
+    [RelayCommand]
+    private Task DeleteAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack) return;
+        if (System.Windows.MessageBox.Show(Loc.Format("PackDeleteConfirm", pack.Name), Loc["NavCollections"], MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        await store.DeleteAsync(pack.Id);
+        await tracker.ForgetPackAsync(pack.Id);
+        await CheckPreviouslyAppliedAsync();
+        await ReloadAsync();
+        Status = Loc["PackDeleted"];
+    });
+
+    [RelayCommand]
+    private Task ImportAsync() => RunAsync(async () =>
+    {
+        var dialog = new OpenFileDialog { Filter = "OnceScreen (*.oncescreen)|*.oncescreen", CheckFileExists = true };
+        if (dialog.ShowDialog() != true) return;
+        var imported = await store.ImportAsync(dialog.FileName);
+        await ReloadAsync(imported.Id);
+        Status = Loc["PackImported"];
+    });
+
+    [RelayCommand]
+    private Task ExportAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack) return;
+        var filename = string.Concat(pack.Name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch)).TrimEnd('.', ' ');
+        if (string.IsNullOrWhiteSpace(filename)) filename = "OnceScreen";
+        var dialog = new SaveFileDialog { Filter = "OnceScreen (*.oncescreen)|*.oncescreen", DefaultExt = ".oncescreen",
+            AddExtension = true, FileName = filename + ".oncescreen", OverwritePrompt = false };
+        if (dialog.ShowDialog() != true) return;
+        if (File.Exists(dialog.FileName)) { Status = Loc["PackExportExists"]; return; }
+        await store.ExportAsync(pack.Id, dialog.FileName);
+        Status = Loc["PackExported"];
+    });
+
+    [RelayCommand]
+    private Task AddCurrentPreviewAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack) { Status = Loc["PackChooseCollection"]; return; }
+        if (!replacer.CanSaveCurrentPreview) { Status = Loc["PackNoPreview"]; return; }
+        var (name, png) = await replacer.PrepareCurrentPreviewAsync();
+        if (!Candidates.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) { Status = Loc["PackIncompatible"]; return; }
+        await store.UpsertAsync(pack.Id, name, png);
+        await ReloadAsync(pack.Id);
+        SelectedEntry = Entries.FirstOrDefault(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        Status = Loc["PackAdded"];
+    });
+
+    [RelayCommand]
+    private Task AddImagesAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack) { Status = Loc["PackChooseCollection"]; return; }
+        var chosen = Candidates.Where(c => c.Chosen).ToList();
+        if (chosen.Count == 0) { Status = Loc["PackChooseTargets"]; return; }
+        if (chosen.Count > CollectionService.MaxScreens) { Status = Loc["PackTooMany"]; return; }
+        var dialog = new OpenFileDialog { Filter = "PNG, JPG, WebP, BMP|*.png;*.jpg;*.jpeg;*.webp;*.bmp",
+            Multiselect = true, CheckFileExists = true };
+        if (dialog.ShowDialog() != true) return;
+        var sources = dialog.FileNames.OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
+        if (sources.Length != 1 && sources.Length != chosen.Count) { Status = Loc["PackImageCount"]; return; }
+        var prepared = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        long total = 0;
+        for (int i = 0; i < chosen.Count; i++)
+        {
+            Status = Loc.Format("PackPreparing", i + 1, chosen.Count);
+            var candidate = chosen[i];
+            var fit = replacer.SelectedFitMode;
+            var options = new ImageOptimizationOptions(ResolutionPreset.FullHd16x9, fit, false,
+                PreserveAlpha: DefaultScreenFiles.HasAlphaChannel(candidate.CurrentPath));
+            var output = await optimizer.OptimizeAsync(sources[sources.Length == 1 ? 0 : i], options);
+            total += output.PngBytes.LongLength;
+            if (total > CollectionService.MaxTotalImageBytes) throw new InvalidDataException(Loc["PackTooMany"]);
+            prepared.Add(candidate.Name, output.PngBytes);
+        }
+        await store.UpsertManyAsync(pack.Id, prepared);
+        await ReloadAsync(pack.Id);
+        foreach (var candidate in Candidates) candidate.Chosen = false;
+        Status = Loc["PackAdded"];
+    });
+
+    [RelayCommand]
+    private Task RemoveEntryAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack || SelectedEntry is not { } row) return;
+        await store.RemoveScreenAsync(pack.Id, row.Name);
+        await ReloadAsync(pack.Id);
+        Status = Loc["PackRemoved"];
+    });
+
+    [RelayCommand]
+    private Task ApplyAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack || Folder is not { } folder) { Status = Loc["PackNoInstallation"]; return; }
+        var checkedRows = Entries.Where(e => e.Chosen).ToList();
+        if (checkedRows.Count == 0) { Status = Loc["PackChooseEntries"]; return; }
+        var inputs = new List<BatchScreenItem>();
+        foreach (var row in checkedRows)
+        {
+            var path = await store.GetVerifiedImagePathAsync(pack.Id, row.Name);
+            inputs.Add(new BatchScreenItem(row.Name, path, row.Screen.Sha256));
+        }
+        var states = await batch.InspectAsync(folder, inputs);
+        if (states.Any(s => s.State is BatchScreenState.Invalid or BatchScreenState.Missing))
+        { await LoadEntriesAsync(); Status = Loc["PackIncompatible"]; return; }
+        var count = states.Count(s => s.State != BatchScreenState.Applied);
+        if (count == 0)
+        {
+            await tracker.RecordAsync(folder, pack.Id, checkedRows.Select(e => e.Screen).ToList());
+            await CheckPreviouslyAppliedAsync();
+            Status = Loc["PackAlreadyApplied"];
+            return;
+        }
+        if (System.Windows.MessageBox.Show(Loc.Format("PackApplyConfirm", count, InstallationLabel), Loc["NavCollections"], MessageBoxButton.YesNo,
+            MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        var result = await batch.ApplyAsync(folder, inputs);
+        string? trackerError = null;
+        if (result.Status.IsSuccess)
+        {
+            try { await tracker.RecordAsync(folder, pack.Id, checkedRows.Select(e => e.Screen).ToList()); }
+            catch (Exception ex) { trackerError = ex.Message; }
+        }
+        await CheckPreviouslyAppliedAsync();
+        await LoadCandidatesAsync();
+        await LoadEntriesAsync();
+        if (GameFilesChangedAsync is not null) await GameFilesChangedAsync.Invoke();
+        Status = result.Status.IsSuccess ? Loc.Format("PackApplied", result.ChangedCount) + (trackerError is null ? "" : " " + Loc.Format("PackTrackingFailed", trackerError)) :
+            result.Status.ErrorCode == OperationErrorCode.GameIsRunning ? Loc["ErrorGameRunningMessage"] :
+            Loc.Format(result.RollbackFailed ? "PackRollbackError" : "PackError", result.Status.ErrorDetail ?? result.Status.ErrorCode.ToString());
+    });
+}

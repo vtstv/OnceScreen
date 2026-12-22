@@ -57,9 +57,13 @@ public partial class App : Application
         services.AddSingleton<ISettingsService, SettingsService>();
         services.AddSingleton<IScreenReplacerService, ScreenReplacerService>();
         services.AddSingleton<IUpdateService, GitHubUpdateService>();
+        services.AddSingleton<CollectionService>(_ => new CollectionService());
+        services.AddSingleton<AppliedCollectionTracker>(_ => new AppliedCollectionTracker());
+        services.AddSingleton<BatchScreenService>();
 
         services.AddSingleton<ReplacerViewModel>();
         services.AddSingleton<BackupsViewModel>();
+        services.AddSingleton<CollectionsViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<AboutViewModel>();
         services.AddSingleton<MainViewModel>();

@@ -327,5 +327,81 @@
   <data name="GaiaFixedOutput" xml:space="preserve"><value>Das Spielbild bleibt ein 1920 × 1080 PNG.</value></data>
   <data name="PreviewTargetFormat" xml:space="preserve"><value>PNG · {0} × {1}</value></data>
   <data name="AboutWebsiteLabel" xml:space="preserve"><value>Webseite</value></data>
+  <data name="NavCollections" xml:space="preserve"><value>Sammlungen</value></data>
+  <data name="PackLibrary" xml:space="preserve"><value>Gespeicherte Sammlungen</value></data>
+  <data name="PackName" xml:space="preserve"><value>Sammlungsname</value></data>
+  <data name="PackNew" xml:space="preserve"><value>Neu erstellen</value></data>
+  <data name="PackRename" xml:space="preserve"><value>Umbenennen</value></data>
+  <data name="PackImport" xml:space="preserve"><value>Importieren</value></data>
+  <data name="PackExport" xml:space="preserve"><value>Exportieren</value></data>
+  <data name="PackChooseTargets" xml:space="preserve"><value>Spielbilder auswählen</value></data>
+  <data name="PackTargetsHint" xml:space="preserve"><value>Nur gewünschte Bilder markieren. Ein Bild für alle oder Dateien nach Namensfolge.</value></data>
+  <data name="PackContents" xml:space="preserve"><value>Inhalt der Sammlung</value></data>
+  <data name="PackContentsHint" xml:space="preserve"><value>Zeile zum Vergleich auswählen. Einträge zum Anwenden markieren.</value></data>
+  <data name="PackAddImages" xml:space="preserve"><value>Bilder hinzufügen</value></data>
+  <data name="PackAddCurrent" xml:space="preserve"><value>Aktuelle Vorschau hinzufügen</value></data>
+  <data name="PackAddCurrentHint" xml:space="preserve"><value>Das angepasste Bild aus Ladebildschirme speichern, ohne das Spiel zu ändern.</value></data>
+  <data name="PackNoPreview" xml:space="preserve"><value>Zuerst eine Standardbild-Vorschau unter Ladebildschirme vorbereiten.</value></data>
+  <data name="PackRemoveImage" xml:space="preserve"><value>Ausgewählten Eintrag entfernen</value></data>
+  <data name="PackCurrent" xml:space="preserve"><value>Aktuelles Spielbild</value></data>
+  <data name="PackReplacement" xml:space="preserve"><value>Gesicherter Ersatz</value></data>
+  <data name="PackApply" xml:space="preserve"><value>Markierte Bilder anwenden</value></data>
+  <data name="PackSafetyHint" xml:space="preserve"><value>Nur Standard-Ladebilder. Spiel vor dem Anwenden schließen. Lokale Originale werden gesichert; Import ändert das Spiel nicht.</value></data>
+  <data name="PackNoInstallation" xml:space="preserve"><value>Zuerst eine Installation unter Ladebildschirme auswählen.</value></data>
+  <data name="PackStateApplied" xml:space="preserve"><value>Angewendet</value></data>
+  <data name="PackStateChanged" xml:space="preserve"><value>Abweichend / erneut anwenden</value></data>
+  <data name="PackStateMissing" xml:space="preserve"><value>Auf diesem PC nicht vorhanden</value></data>
+  <data name="PackStateInvalid" xml:space="preserve"><value>Nicht kompatibel</value></data>
+  <data name="PackCancelled" xml:space="preserve"><value>Abgebrochen.</value></data>
+  <data name="PackError" xml:space="preserve"><value>Vorgang fehlgeschlagen: {0}</value></data>
+  <data name="PackRollbackError" xml:space="preserve"><value>Rücksetzen unvollständig. Backups behalten und Dateien prüfen: {0}</value></data>
+  <data name="PackEnterName" xml:space="preserve"><value>Sammlungsnamen eingeben.</value></data>
+  <data name="PackSaved" xml:space="preserve"><value>Sammlung gespeichert.</value></data>
+  <data name="PackDeleteConfirm" xml:space="preserve"><value>Sammlung '{0}' löschen? Spieldateien und Backups bleiben unverändert.</value></data>
+  <data name="PackDeleted" xml:space="preserve"><value>Sammlung gelöscht. Spieldateien unverändert.</value></data>
+  <data name="PackImported" xml:space="preserve"><value>Sammlung importiert. Vor dem Anwenden prüfen.</value></data>
+  <data name="PackExportExists" xml:space="preserve"><value>Neuen Dateinamen wählen; vorhandene Datei wurde nicht überschrieben.</value></data>
+  <data name="PackExported" xml:space="preserve"><value>Sammlung exportiert. Die .oncescreen-Datei kann geteilt werden.</value></data>
+  <data name="PackChooseCollection" xml:space="preserve"><value>Zuerst eine Sammlung erstellen oder auswählen.</value></data>
+  <data name="PackTooMany" xml:space="preserve"><value>Die Auswahl überschreitet das Größenlimit.</value></data>
+  <data name="PackImageCount" xml:space="preserve"><value>Ein Bild oder genau so viele Bilder wie markierte Ladebilder auswählen.</value></data>
+  <data name="PackPreparing" xml:space="preserve"><value>Bild {0} von {1} wird vorbereitet...</value></data>
+  <data name="PackAdded" xml:space="preserve"><value>Bilder gespeichert; Vorschau vor dem Anwenden prüfen.</value></data>
+  <data name="PackRemoved" xml:space="preserve"><value>Eintrag entfernt. Spieldateien unverändert.</value></data>
+  <data name="PackChooseEntries" xml:space="preserve"><value>Mindestens einen Eintrag zum Anwenden markieren.</value></data>
+  <data name="PackIncompatible" xml:space="preserve"><value>Einige Ziele fehlen oder sind inkompatibel. Häkchen entfernen und übrige Ziele prüfen.</value></data>
+  <data name="PackAlreadyApplied" xml:space="preserve"><value>Markierte Bilder sind bereits angewendet.</value></data>
+  <data name="PackApplyConfirm" xml:space="preserve"><value>{0} ausgewählte Spielbilder in {1} ersetzen? Aktuelle Dateien werden zuerst gesichert. Spiel vorher schließen.</value></data>
+  <data name="PackApplied" xml:space="preserve"><value>{0} Ladebild(er) angewendet. Im Spiel prüfen.</value></data>
+  <data name="RestoreAll" xml:space="preserve"><value>Originale wiederherstellen</value></data>
+  <data name="RestoreAllHint" xml:space="preserve"><value>Ältestes lokales Backup je Bild im aktiven Ordner wiederherstellen (nicht zwingend Original des Spiels).</value></data>
+  <data name="RestoreAllBlocked" xml:space="preserve"><value>Ein Ziel oder Backup fehlt, ist ungültig oder beschädigt. Nichts wurde wiederhergestellt.</value></data>
+  <data name="RestoreAllNoChanges" xml:space="preserve"><value>Keine wiederherstellbaren Abweichungen in diesem Ordner.</value></data>
+  <data name="RestoreAllConfirm" xml:space="preserve"><value>Ältestes lokales Backup für {0} Bild(er) in {1} wiederherstellen? Aktuelle Bilder werden zuerst gesichert.</value></data>
+  <data name="RestoreAllDone" xml:space="preserve"><value>{0} Ladebild(er) aus lokalen Backups wiederhergestellt.</value></data>
+  <data name="CropHint" xml:space="preserve"><value>Ziehen zum Verschieben; scrollen zum Zoomen</value></data>
+  <data name="CropReset" xml:space="preserve"><value>Ausschnitt zurücksetzen</value></data>
+  <data name="GallerySearch" xml:space="preserve"><value>Nach Dateiname suchen</value></data>
+  <data name="GalleryFilter" xml:space="preserve"><value>Nach Status filtern</value></data>
+  <data name="GallerySort" xml:space="preserve"><value>Sortieren nach</value></data>
+  <data name="GalleryOriginal" xml:space="preserve"><value>Original (Backup)</value></data>
+  <data name="GalleryModified" xml:space="preserve"><value>Geändert</value></data>
+  <data name="GalleryPinned" xml:space="preserve"><value>Angeheftet</value></data>
+  <data name="GalleryUnknown" xml:space="preserve"><value>Ungeprüft</value></data>
+  <data name="GalleryNewest" xml:space="preserve"><value>Neueste zuerst</value></data>
+  <data name="GalleryOldest" xml:space="preserve"><value>Älteste zuerst</value></data>
+  <data name="GalleryNameAsc" xml:space="preserve"><value>Name A–Z</value></data>
+  <data name="GalleryNameDesc" xml:space="preserve"><value>Name Z–A</value></data>
+  <data name="GalleryLargest" xml:space="preserve"><value>Größte zuerst</value></data>
+  <data name="GallerySmallest" xml:space="preserve"><value>Kleinste zuerst</value></data>
+  <data name="GalleryCount" xml:space="preserve"><value>{0} von {1} Bildern</value></data>
+  <data name="GalleryNoResults" xml:space="preserve"><value>Keine passenden Bilder. Suche oder Filter ändern.</value></data>
+  <data name="GalleryStateOriginalHint" xml:space="preserve"><value>Entspricht dem ältesten verfügbaren lokalen Backup, nicht zwingend dem ursprünglichen Spielbild.</value></data>
+  <data name="GalleryStateModifiedHint" xml:space="preserve"><value>Weicht vom ältesten verfügbaren lokalen Backup ab.</value></data>
+  <data name="GalleryStateUnknownHint" xml:space="preserve"><value>Kein vollständiges lesbares Original-Backup zum Vergleich.</value></data>
+  <data name="PackReapplyNotice" xml:space="preserve"><value>{0} zuvor angewendete Bild(er) weichen ab oder fehlen. Gespeicherte Sammlung vor dem erneuten Anwenden prüfen.</value></data>
+  <data name="PackReviewChanged" xml:space="preserve"><value>Sammlung prüfen</value></data>
+  <data name="PackDismissNotice" xml:space="preserve"><value>Ausblenden</value></data>
+  <data name="PackTrackingFailed" xml:space="preserve"><value>Status für erneutes Anwenden nicht gespeichert: {0}</value></data>
 </root>
 

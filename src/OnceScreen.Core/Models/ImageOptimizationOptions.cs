@@ -27,7 +27,7 @@ public sealed record ImageOptimizationOptions(
     bool EnableQuantization = false,
     int MonitorWidth = 1920,
     int MonitorHeight = 1080,
-    bool PreserveAlpha = false)
+    bool PreserveAlpha = false, ImageCrop? Crop = null)
 {
     public (int Width, int Height)? GetTargetDimensions() => Preset switch
     {

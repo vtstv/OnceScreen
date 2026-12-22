@@ -13,6 +13,7 @@ namespace OnceScreen.App.ViewModels;
 public enum AppSection
 {
     Replacer,
+    Collections,
     Backups,
     Settings,
     About
@@ -24,18 +25,21 @@ public sealed partial class MainViewModel : ObservableObject
 
     public ReplacerViewModel Replacer { get; }
     public BackupsViewModel Backups { get; }
+    public CollectionsViewModel Collections { get; }
     public SettingsViewModel Settings { get; }
     public AboutViewModel About { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsReplacerActive))]
     [NotifyPropertyChangedFor(nameof(IsBackupsActive))]
+    [NotifyPropertyChangedFor(nameof(IsCollectionsActive))]
     [NotifyPropertyChangedFor(nameof(IsSettingsActive))]
     [NotifyPropertyChangedFor(nameof(IsAboutActive))]
     private AppSection _activeSection = AppSection.Replacer;
 
     public bool IsReplacerActive => ActiveSection == AppSection.Replacer;
     public bool IsBackupsActive => ActiveSection == AppSection.Backups;
+    public bool IsCollectionsActive => ActiveSection == AppSection.Collections;
     public bool IsSettingsActive => ActiveSection == AppSection.Settings;
     public bool IsAboutActive => ActiveSection == AppSection.About;
 
@@ -43,24 +47,38 @@ public sealed partial class MainViewModel : ObservableObject
         ISettingsService settingsService,
         ReplacerViewModel replacer,
         BackupsViewModel backups,
+        CollectionsViewModel collections,
         SettingsViewModel settings,
         AboutViewModel about)
     {
         _settingsService = settingsService;
         Replacer = replacer;
         Backups = backups;
+        Collections = collections;
         Settings = settings;
         About = about;
-        Settings.IsLocalOperationBusy = () => Replacer.IsBusy || Backups.IsBusy;
+        Settings.IsLocalOperationBusy = () => Replacer.IsBusy || Backups.IsBusy || Collections.IsBusy;
+        void NotifyBusyChanged()
+        {
+            Settings.ApplyUpdateCommand.NotifyCanExecuteChanged();
+            NavigateCommand.NotifyCanExecuteChanged();
+        }
         Replacer.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ReplacerViewModel.IsBusy))
-                Settings.ApplyUpdateCommand.NotifyCanExecuteChanged();
+            if (e.PropertyName == nameof(ReplacerViewModel.IsBusy)) NotifyBusyChanged();
         };
         Backups.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(BackupsViewModel.IsBusy))
-                Settings.ApplyUpdateCommand.NotifyCanExecuteChanged();
+            if (e.PropertyName == nameof(BackupsViewModel.IsBusy)) NotifyBusyChanged();
+        };
+        Collections.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CollectionsViewModel.IsBusy)) NotifyBusyChanged();
+        };
+        Collections.GameFilesChangedAsync += async () =>
+        {
+            await Backups.RefreshBackupsAsync();
+            await Replacer.RefreshSlotsCommand.ExecuteAsync(null);
         };
         Settings.PropertyChanged += (_, e) =>
         {
@@ -71,12 +89,18 @@ public sealed partial class MainViewModel : ObservableObject
         Replacer.BackupCreatedAsync += () => Backups.RefreshBackupsAsync();
         Backups.BackupRestoredAsync += () => Replacer.RefreshSlotsCommand.ExecuteAsync(null);
         Backups.BackupDeletedAsync += () => Replacer.RefreshManagedMarkersAsync();
+        Replacer.DefaultScreenChangedAsync += Collections.ForgetAppliedAsync;
+        Backups.IntentionalRestoreAsync += Collections.ForgetAppliedAsync;
+        Replacer.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ReplacerViewModel.ActiveFolder))
+                _ = Collections.CheckPreviouslyAppliedAsync();
+        };
         Settings.SettingsSaved += updated =>
         {
             Replacer.SelectedPreset = updated.DefaultResolutionPreset;
             Replacer.SelectedFitMode = updated.DefaultFitMode;
             Replacer.EnableQuantization = updated.EnableQuantization;
-            Replacer.ApplyMaxVisibleSlots(updated.MaxVisibleSlots);
         };
     }
 
@@ -88,14 +112,17 @@ public sealed partial class MainViewModel : ObservableObject
         Settings.LoadFrom(loadedSettings);
         await Replacer.InitializeAsync(loadedSettings, cancellationToken);
         await Backups.RefreshBackupsAsync(cancellationToken);
+        await Collections.CheckPreviouslyAppliedAsync();
     }
 
-    private bool CanNavigate() => !Settings.IsUpdating;
+    private bool CanNavigate() => !Settings.IsUpdating && !Replacer.IsBusy && !Backups.IsBusy && !Collections.IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanNavigate))]
-    private void Navigate(AppSection section)
+    private async Task NavigateAsync(AppSection section)
     {
-        if (CanNavigate())
-            ActiveSection = section;
+        if (!CanNavigate()) return;
+        ActiveSection = section;
+        if (section == AppSection.Collections)
+            await Collections.RefreshAsync();
     }
 }

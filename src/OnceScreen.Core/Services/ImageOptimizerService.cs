@@ -39,7 +39,7 @@ public sealed class ImageOptimizerService : IImageOptimizerService
             var (originalW, originalH) = ReadDimensions(input);
             var dimensions = options.GetTargetDimensions();
             using var pipeline = MagicImageProcessor.BuildPipeline(input,
-                Settings(dimensions, options.FitMode, options.PreserveAlpha, preview: false));
+                Settings(dimensions, options.FitMode, options.PreserveAlpha, preview: false, manualCrop: GetManualCrop(options, (originalW, originalH))));
             var source = pipeline.PixelSource;
             ValidateDimensions(source.Width, source.Height);
             var png = EncodePng(source, options.PreserveAlpha, options.EnableQuantization, cancellationToken);
@@ -64,7 +64,7 @@ public sealed class ImageOptimizerService : IImageOptimizerService
             // KeepOriginal uses downscaling only, never cropping to account for rounding.
             using var pipeline = MagicImageProcessor.BuildPipeline(input,
                 Settings(target, options.FitMode, options.PreserveAlpha, preview: true,
-                    keepAspect: options.GetTargetDimensions() is null));
+                    keepAspect: options.GetTargetDimensions() is null, manualCrop: GetManualCrop(options, dimensions)));
 
             if (!options.EnableQuantization)
                 return CopyBgra(pipeline.PixelSource, cancellationToken);
@@ -117,8 +117,24 @@ public sealed class ImageOptimizerService : IImageOptimizerService
             throw new InvalidDataException("This image exceeds the supported dimensions.");
     }
 
+    // The crop is calculated against the exact output dimensions, even for scaled previews.
+    // MagicScaler applies orientation before these pixel-coordinate crop bounds.
+    private static Rectangle? GetManualCrop(ImageOptimizationOptions options, (int Width, int Height) source)
+    {
+        if (options.Crop is not { } crop || options.FitMode != ImageFitMode.SmartCrop ||
+            options.GetTargetDimensions() is not { } target)
+            return null;
+
+        var bounds = crop.GetBounds((double)source.Width / source.Height, (double)target.Width / target.Height);
+        var width = Math.Clamp((int)Math.Round(bounds.Width * source.Width), 1, source.Width);
+        var height = Math.Clamp((int)Math.Round(bounds.Height * source.Height), 1, source.Height);
+        var left = Math.Clamp((int)Math.Round(bounds.X * source.Width), 0, source.Width - width);
+        var top = Math.Clamp((int)Math.Round(bounds.Y * source.Height), 0, source.Height - height);
+        return new Rectangle(left, top, width, height);
+    }
+
     private static ProcessImageSettings Settings((int Width, int Height)? size, ImageFitMode fit,
-        bool preserveAlpha, bool preview, bool keepAspect = false)
+        bool preserveAlpha, bool preview, bool keepAspect = false, Rectangle? manualCrop = null)
     {
         if (size is { } dims)
             ValidateDimensions(dims.Width, dims.Height);
@@ -126,7 +142,9 @@ public sealed class ImageOptimizerService : IImageOptimizerService
         {
             Width = size?.Width ?? 0,
             Height = size?.Height ?? 0,
-            ResizeMode = keepAspect ? CropScaleMode.Contain :
+            Crop = manualCrop ?? Rectangle.Empty,
+            ResizeMode = manualCrop is not null ? CropScaleMode.Stretch :
+                keepAspect ? CropScaleMode.Contain :
                 fit == ImageFitMode.SmartCrop ? CropScaleMode.Crop : CropScaleMode.Pad,
             OrientationMode = OrientationMode.Normalize,
             ColorProfileMode = ColorProfileMode.ConvertToSrgb,

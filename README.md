@@ -31,10 +31,20 @@ Default screens are selected from the game's local image cache. The cache also c
 
 For photos taken inside the game, use **Album**. Take a photo in Once Human, save it to the album, and mark it as a loading screen with the hourglass icon. Close the game, then select and replace the album photo in OnceScreen.
 
+## Collections and sharing
+
+Open **Collections** to create a named set of default loading screens. Check the intended stock screens; this cache also contains other game artwork. Add one image to all checked screens, or add the same number of images (paired by filename order). Review the previews and select which saved images to apply. You can also save an adjusted preview from Loading Screens into a collection.
+
+Export a set as a single `.oncescreen` file and send it directly to another player. Importing only saves the collection locally; it never changes the game. A collection contains the prepared PNG images and an integrity-checked manifest, not your original game images, installation paths, or backups. Images must match existing compatible full-HD default screens on the other installation.
+
+OnceScreen checks previously applied collection images for differences and missing files on startup and refresh. Review the saved set to reapply it after a game update; changes are never applied automatically. In **Backups**, Restore Originals restores the earliest available local backup for each screen in the currently selected installation and source mode. It is not necessarily the factory image. All current files are backed up before a batch applies or restores.
+
 ## Features
 
 - Steam and Loading Bay detection; manual folder selection.
-- Before/after preview, crop or fit, resolution presets.
+- Before/after preview with interactive drag and zoom, crop or fit, resolution presets.
+- Search, sort, filter and pin the full gallery.
+- Named collections, batch replacement, and portable .oncescreen import/export.
 - Automatic backups and restore; replacement blocked while the game is running.
 - Light, dark and Windows theme; English, German and Russian.
 

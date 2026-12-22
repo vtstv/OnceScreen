@@ -9,7 +9,8 @@ namespace OnceScreen.Core.Models;
 
 public sealed record BackupFileItem(
     string OriginalFileName,
-    string BackupFileName);
+    string BackupFileName,
+    string? Sha256 = null);
 
 public sealed record BackupEntry(
     string BackupId,

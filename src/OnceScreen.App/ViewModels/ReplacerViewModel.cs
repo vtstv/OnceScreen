@@ -52,13 +52,23 @@ public sealed partial class ReplacerViewModel : ObservableObject
 
     partial void OnSourceImagePathChanged(string? value)
     {
+        Crop = null;
+        NotifyCropOptionsChanged();
         if (!string.IsNullOrEmpty(value))
             ShowComparison = true;
         _ = RefreshReplacementPreviewAsync();
     }
 
-    partial void OnSelectedFitModeChanged(ImageFitMode value) => _ = RefreshReplacementPreviewAsync();
-    partial void OnSelectedPresetChanged(ResolutionPreset value) => _ = RefreshReplacementPreviewAsync();
+    partial void OnSelectedFitModeChanged(ImageFitMode value)
+    {
+        NotifyCropOptionsChanged();
+        _ = RefreshReplacementPreviewAsync();
+    }
+    partial void OnSelectedPresetChanged(ResolutionPreset value)
+    {
+        NotifyCropOptionsChanged();
+        _ = RefreshReplacementPreviewAsync();
+    }
     partial void OnEnableQuantizationChanged(bool value) => _ = RefreshReplacementPreviewAsync();
     partial void OnSelectedSlotChanged(PhotoSlotItemViewModel? value)
     {
@@ -81,10 +91,10 @@ public sealed partial class ReplacerViewModel : ObservableObject
         var alpha = UseDefaultScreens && SelectedSlot is { } slot
             && DefaultScreenFiles.HasAlphaChannel(slot.PrimaryFilePath);
         return new ImageOptimizationOptions(UseDefaultScreens ? ResolutionPreset.FullHd16x9 : SelectedPreset,
-            SelectedFitMode, !UseDefaultScreens && EnableQuantization, w, h, alpha);
+            SelectedFitMode, !UseDefaultScreens && EnableQuantization, w, h, alpha, Crop);
     }
 
-    private async Task RefreshReplacementPreviewAsync()
+    private async Task RefreshReplacementPreviewAsync(bool debounce = false)
     {
         var source = SourceImagePath;
         var options = BuildOptions();
@@ -108,6 +118,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
         IsRenderingPreview = true;
         try
         {
+            if (debounce) await Task.Delay(100, token);
             var preview = await Task.Run(async () =>
             {
                 var frame = await _optimizer.CreatePreviewAsync(source, options, token).ConfigureAwait(false);
@@ -136,9 +147,10 @@ public sealed partial class ReplacerViewModel : ObservableObject
         }
     }
 
-    private List<PhotoSlot> _allSlots = [];
+    private IReadOnlyList<GallerySlotState> _galleryStates = [];
+    private readonly Dictionary<string, PhotoSlotItemViewModel> _galleryRows = new(StringComparer.OrdinalIgnoreCase);
     private HashSet<string> _pinnedSlotIds = new(StringComparer.OrdinalIgnoreCase);
-    private HashSet<string> _backedUpSlotIds = new(StringComparer.OrdinalIgnoreCase);
+    private int _galleryRefreshVersion;
     private bool _suppressSelectionRefresh;
     private bool _isChoosingImage;
 
@@ -166,16 +178,18 @@ public sealed partial class ReplacerViewModel : ObservableObject
     partial void OnUseDefaultScreensChanged(bool value)
     {
         OnPropertyChanged(nameof(ActiveFolder));
-        _allSlots.Clear();
-        ShowOnlyOnceScreenSlots = false;
-        ApplySlotFilterAndLimit();
+        NotifyCropOptionsChanged();
+        ResetGallery();
+        SelectedGalleryFilter = GalleryFilter.All;
+        GallerySearch = string.Empty;
         _ = RefreshSlotsAsync();
         if (SourceImagePath is not null)
             _ = RefreshReplacementPreviewAsync();
     }
 
     public ObservableCollection<GameInstallation> Installations { get; } = [];
-    public ObservableCollection<PhotoSlotItemViewModel> PhotoSlots { get; } = [];
+    [ObservableProperty]
+    private ObservableCollection<PhotoSlotItemViewModel> _photoSlots = [];
 
     [ObservableProperty]
     private GameInstallation? _selectedInstallation;
@@ -197,6 +211,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanReplace))]
+    [NotifyPropertyChangedFor(nameof(CanAdjustCrop))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -209,38 +224,26 @@ public sealed partial class ReplacerViewModel : ObservableObject
     private bool _hasStatusBanner;
 
     [ObservableProperty]
-    private int _maxVisibleSlots = 20;
+    private GalleryFilter _selectedGalleryFilter = GalleryFilter.All;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasHiddenSlots))]
-    [NotifyPropertyChangedFor(nameof(ShowSlotSummary))]
-    [NotifyPropertyChangedFor(nameof(VisibleSlotsSummary))]
-    private int _totalSlotsCount;
+    private GallerySort _selectedGallerySort = GallerySort.Newest;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAllFilterActive))]
-    [NotifyPropertyChangedFor(nameof(IsOnceScreenFilterActive))]
-    [NotifyPropertyChangedFor(nameof(ShowSlotSummary))]
-    [NotifyPropertyChangedFor(nameof(VisibleSlotsSummary))]
-    [NotifyPropertyChangedFor(nameof(EmptySlotsMessage))]
-    private bool _showOnlyOnceScreenSlots;
+    private string _gallerySearch = string.Empty;
 
-    public bool IsAllFilterActive => !ShowOnlyOnceScreenSlots;
-    public bool IsOnceScreenFilterActive => ShowOnlyOnceScreenSlots;
+    public int TotalSlotsCount => _galleryStates.Count;
     public bool HasNoInstallations => Installations.Count == 0;
     public bool HasNoSlots => PhotoSlots.Count == 0;
-    public bool HasHiddenSlots => !ShowOnlyOnceScreenSlots && TotalSlotsCount > PhotoSlots.Count;
-    public bool ShowSlotSummary => ShowOnlyOnceScreenSlots || HasHiddenSlots;
+    public string VisibleSlotsSummary => LocalizationService.Instance.Format("GalleryCount", PhotoSlots.Count, TotalSlotsCount);
 
-    public string VisibleSlotsSummary => ShowOnlyOnceScreenSlots
-        ? LocalizationService.Instance.Format("FilteredSlotCountSummary", PhotoSlots.Count)
-        : LocalizationService.Instance.Format("SlotCountSummary", PhotoSlots.Count, TotalSlotsCount);
+    public string EmptySlotsMessage => _galleryStates.Count > 0
+        ? LocalizationService.Instance["GalleryNoResults"]
+        : LocalizationService.Instance[UseDefaultScreens ? "DefaultScreensEmpty" : "NoSlotsFound"];
 
-    public string EmptySlotsMessage => UseDefaultScreens && PhotoSlots.Count == 0
-        ? LocalizationService.Instance["DefaultScreensEmpty"]
-        : ShowOnlyOnceScreenSlots
-        ? LocalizationService.Instance["NoFilteredSlotsFound"]
-        : LocalizationService.Instance["NoSlotsFound"];
+    partial void OnSelectedGalleryFilterChanged(GalleryFilter value) => ApplyGallery();
+    partial void OnSelectedGallerySortChanged(GallerySort value) => ApplyGallery();
+    partial void OnGallerySearchChanged(string value) => ApplyGallery();
 
     public event Func<Task>? BackupCreatedAsync;
 
@@ -266,6 +269,8 @@ public sealed partial class ReplacerViewModel : ObservableObject
             OnPropertyChanged(nameof(SlotHeader));
             OnPropertyChanged(nameof(SlotHint));
             OnPropertyChanged(nameof(ComparisonNote));
+            foreach (var row in _galleryRows.Values)
+                row.NotifyLocalizationChanged();
         };
     }
 
@@ -274,7 +279,6 @@ public sealed partial class ReplacerViewModel : ObservableObject
         SelectedPreset = settings.DefaultResolutionPreset;
         SelectedFitMode = settings.DefaultFitMode;
         EnableQuantization = settings.EnableQuantization;
-        MaxVisibleSlots = settings.MaxVisibleSlots > 0 ? settings.MaxVisibleSlots : 20;
         _pinnedSlotIds = new HashSet<string>(settings.PinnedSlotIds ?? [], StringComparer.OrdinalIgnoreCase);
 
         Installations.Clear();
@@ -304,16 +308,13 @@ public sealed partial class ReplacerViewModel : ObservableObject
             _suppressSelectionRefresh = false;
         }
 
-        await RefreshBackedUpSlotIdsAsync(cancellationToken);
-
         if (SelectedInstallation is not null)
         {
             await RefreshSlotsAsync(cancellationToken);
         }
         else
         {
-            _allSlots.Clear();
-            ApplySlotFilterAndLimit();
+            ResetGallery();
         }
     }
 
@@ -327,37 +328,16 @@ public sealed partial class ReplacerViewModel : ObservableObject
 
         if (value is not null)
         {
+            ResetGallery();
             _ = RefreshSlotsAsync();
         }
         else
         {
-            _allSlots.Clear();
-            ApplySlotFilterAndLimit();
+            ResetGallery();
         }
     }
 
-    partial void OnShowOnlyOnceScreenSlotsChanged(bool value)
-    {
-        ApplySlotFilterAndLimit();
-    }
-
-    public void ApplyMaxVisibleSlots(int maxVisibleSlots)
-    {
-        MaxVisibleSlots = Math.Clamp(maxVisibleSlots, 1, 500);
-        ApplySlotFilterAndLimit();
-    }
-
-    public async Task RefreshManagedMarkersAsync(CancellationToken cancellationToken = default)
-    {
-        await RefreshBackedUpSlotIdsAsync(cancellationToken);
-        ApplySlotFilterAndLimit();
-    }
-
-    [RelayCommand]
-    private void ShowAllSlots() => ShowOnlyOnceScreenSlots = false;
-
-    [RelayCommand]
-    private void ShowOnceScreenSlots() => ShowOnlyOnceScreenSlots = true;
+    public Task RefreshManagedMarkersAsync(CancellationToken cancellationToken = default) => RefreshSlotsAsync(cancellationToken);
 
     [RelayCommand]
     private async Task TogglePinSlotAsync(PhotoSlotItemViewModel? item, CancellationToken cancellationToken = default)
@@ -367,121 +347,97 @@ public sealed partial class ReplacerViewModel : ObservableObject
             return;
         }
 
-        if (_pinnedSlotIds.Contains(item.SlotId))
+        var wasPinned = _pinnedSlotIds.Contains(item.SlotId);
+        SetPinned(!wasPinned);
+        try
         {
-            _pinnedSlotIds.Remove(item.SlotId);
-            item.IsPinned = false;
+            var settings = await _settingsService.LoadAsync(cancellationToken);
+            settings.PinnedSlotIds = _pinnedSlotIds.OrderBy(id => id, StringComparer.OrdinalIgnoreCase).ToList();
+            await _settingsService.SaveAsync(settings, cancellationToken);
         }
-        else
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { SetPinned(wasPinned); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _pinnedSlotIds.Add(item.SlotId);
-            item.IsPinned = true;
+            SetPinned(wasPinned);
+            ShowStatus(LocalizationService.Instance.Format("ErrorWriteFailed", ex.Message), isError: true);
         }
 
-        var settings = await _settingsService.LoadAsync(cancellationToken);
-        settings.PinnedSlotIds = _pinnedSlotIds.OrderBy(id => id, StringComparer.OrdinalIgnoreCase).ToList();
-        await _settingsService.SaveAsync(settings, cancellationToken);
+        if (SelectedGalleryFilter is GalleryFilter.Pinned or GalleryFilter.OnceScreen)
+            ApplyGallery();
 
-        if (ShowOnlyOnceScreenSlots)
+        void SetPinned(bool pinned)
         {
-            ApplySlotFilterAndLimit();
+            if (pinned) _pinnedSlotIds.Add(item.SlotId);
+            else _pinnedSlotIds.Remove(item.SlotId);
+            item.IsPinned = pinned;
+            if (_galleryRows.TryGetValue(item.SlotId, out var current)) current.IsPinned = pinned;
         }
     }
 
     [RelayCommand]
     private async Task RefreshSlotsAsync(CancellationToken cancellationToken = default)
     {
-        if (SelectedInstallation is null)
+        var folder = ActiveFolder;
+        var revision = ++_galleryRefreshVersion;
+        if (SelectedInstallation is null || folder is null)
         {
+            ResetGallery();
             return;
         }
 
         IsBusy = true;
         try
         {
-            await RefreshBackedUpSlotIdsAsync(cancellationToken);
-
-            var folder = ActiveFolder;
-            var slots = folder is null ? [] : await _photoSlotService.ScanSlotsAsync(folder, cancellationToken);
-            if (!string.Equals(folder, ActiveFolder, StringComparison.OrdinalIgnoreCase))
+            var slots = await _photoSlotService.ScanSlotsAsync(folder, cancellationToken);
+            IReadOnlyList<BackupEntry> backups;
+            try { backups = await _backupService.GetBackupsAsync(cancellationToken); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { backups = []; }
+            var states = await GalleryIndex.BuildAsync(folder, _backupService.BackupsRootDirectory, slots, backups, cancellationToken);
+            if (revision != _galleryRefreshVersion || !string.Equals(folder, ActiveFolder, StringComparison.OrdinalIgnoreCase))
                 return;
-            _allSlots = slots
-                .OrderByDescending(s => s.LastModifiedUtc)
-                .ThenByDescending(s => s.DisplayName, StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
-            ApplySlotFilterAndLimit();
+            _galleryStates = states;
+            _galleryRows.Clear();
+            foreach (var state in states)
+                _galleryRows.Add(state.Slot.SlotId, new PhotoSlotItemViewModel(state.Slot,
+                    isPinned: _pinnedSlotIds.Contains(state.Slot.SlotId), isManagedByOnceScreen: state.HasBackup,
+                    modification: state.Modification));
+            ApplyGallery();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (revision == _galleryRefreshVersion)
+            {
+                ResetGallery();
+                ShowStatus(LocalizationService.Instance.Format("ErrorWriteFailed", ex.Message), isError: true);
+            }
         }
         finally
         {
-            IsBusy = false;
+            if (revision == _galleryRefreshVersion)
+                IsBusy = false;
         }
     }
 
-    private async Task RefreshBackedUpSlotIdsAsync(CancellationToken cancellationToken)
+    private void ResetGallery()
     {
-        var backups = await _backupService.GetBackupsAsync(cancellationToken);
-        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var entry in backups)
-        {
-            if (!string.Equals(entry.TargetPhotoLocalPath, ActiveFolder, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            if (!string.IsNullOrWhiteSpace(entry.SlotDisplayName))
-            {
-                ids.Add(PhotoSlotService.NormalizeSlotKey(entry.SlotDisplayName));
-            }
-
-            foreach (var file in entry.Files)
-            {
-                ids.Add(PhotoSlotService.NormalizeSlotKey(file.OriginalFileName));
-            }
-        }
-
-        _backedUpSlotIds = ids;
+        _galleryStates = [];
+        _galleryRows.Clear();
+        ApplyGallery();
     }
 
-    private void ApplySlotFilterAndLimit()
+    private void ApplyGallery()
     {
         var previousSelectedId = SelectedSlot?.SlotId;
-
-        IEnumerable<PhotoSlot> query = _allSlots;
-        if (ShowOnlyOnceScreenSlots)
-        {
-            query = query.Where(s =>
-                _pinnedSlotIds.Contains(s.SlotId) || _backedUpSlotIds.Contains(s.SlotId));
-        }
-
-        var filtered = query.ToList();
-        var limit = ShowOnlyOnceScreenSlots || UseDefaultScreens
-            ? filtered.Count
-            : (MaxVisibleSlots > 0 ? MaxVisibleSlots : filtered.Count);
-
-        var visible = filtered
-            .Take(limit)
-            .Select(s => new PhotoSlotItemViewModel(
-                s,
-                isPinned: _pinnedSlotIds.Contains(s.SlotId),
-                isManagedByOnceScreen: _backedUpSlotIds.Contains(s.SlotId)))
-            .ToList();
-
-        PhotoSlots.Clear();
-        foreach (var item in visible)
-        {
-            PhotoSlots.Add(item);
-        }
-
-        TotalSlotsCount = _allSlots.Count;
+        var visible = GalleryIndex.FilterAndSort(_galleryStates, _pinnedSlotIds, GallerySearch, SelectedGalleryFilter, SelectedGallerySort)
+            .Select(state => _galleryRows[state.Slot.SlotId]).ToList();
+        // Replace the collection in one notification to keep large searches inexpensive.
+        PhotoSlots = new ObservableCollection<PhotoSlotItemViewModel>(visible);
         SelectedSlot = previousSelectedId is not null
-            ? PhotoSlots.FirstOrDefault(s => string.Equals(s.SlotId, previousSelectedId, StringComparison.OrdinalIgnoreCase)) ?? PhotoSlots.FirstOrDefault()
-            : PhotoSlots.FirstOrDefault();
-
+            ? visible.FirstOrDefault(row => string.Equals(row.SlotId, previousSelectedId, StringComparison.OrdinalIgnoreCase)) ?? visible.FirstOrDefault()
+            : visible.FirstOrDefault();
+        OnPropertyChanged(nameof(TotalSlotsCount));
         OnPropertyChanged(nameof(HasNoSlots));
-        OnPropertyChanged(nameof(HasHiddenSlots));
-        OnPropertyChanged(nameof(ShowSlotSummary));
         OnPropertyChanged(nameof(VisibleSlotsSummary));
         OnPropertyChanged(nameof(EmptySlotsMessage));
     }
@@ -558,6 +514,10 @@ public sealed partial class ReplacerViewModel : ObservableObject
     {
         if (!string.IsNullOrWhiteSpace(filePath) && File.Exists(filePath))
         {
+            // Re-selecting a file can mean it has been edited outside OnceScreen.
+            // Invalidate both the optimized preview and the interactive crop source.
+            if (string.Equals(SourceImagePath, filePath, StringComparison.OrdinalIgnoreCase))
+                SourceImagePath = null;
             SourceImagePath = filePath;
             HasStatusBanner = false;
         }
@@ -613,6 +573,8 @@ public sealed partial class ReplacerViewModel : ObservableObject
                 return;
             }
 
+            if (UseDefaultScreens && DefaultScreenChangedAsync is not null)
+                await DefaultScreenChangedAsync.Invoke(folder, slot.DisplayName);
             var opt = result.Optimization!;
             ShowStatus(
                 UseDefaultScreens ? loc["DefaultScreenWritten"] :

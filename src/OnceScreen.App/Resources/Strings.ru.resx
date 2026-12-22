@@ -327,5 +327,81 @@
   <data name="GaiaFixedOutput" xml:space="preserve"><value>Игровой файл останется PNG 1920 × 1080.</value></data>
   <data name="PreviewTargetFormat" xml:space="preserve"><value>PNG · {0} × {1}</value></data>
   <data name="AboutWebsiteLabel" xml:space="preserve"><value>Сайт</value></data>
+  <data name="NavCollections" xml:space="preserve"><value>Коллекции</value></data>
+  <data name="PackLibrary" xml:space="preserve"><value>Сохранённые наборы</value></data>
+  <data name="PackName" xml:space="preserve"><value>Название набора</value></data>
+  <data name="PackNew" xml:space="preserve"><value>Создать</value></data>
+  <data name="PackRename" xml:space="preserve"><value>Переименовать</value></data>
+  <data name="PackImport" xml:space="preserve"><value>Импорт</value></data>
+  <data name="PackExport" xml:space="preserve"><value>Экспорт</value></data>
+  <data name="PackChooseTargets" xml:space="preserve"><value>Выберите заставки</value></data>
+  <data name="PackTargetsHint" xml:space="preserve"><value>Отметьте нужные экраны. Одно изображение для всех или файлы по порядку имён.</value></data>
+  <data name="PackContents" xml:space="preserve"><value>Содержимое набора</value></data>
+  <data name="PackContentsHint" xml:space="preserve"><value>Выберите строку для сравнения. Отметьте элементы для применения.</value></data>
+  <data name="PackAddImages" xml:space="preserve"><value>Добавить изображения</value></data>
+  <data name="PackAddCurrent" xml:space="preserve"><value>Добавить текущее превью</value></data>
+  <data name="PackAddCurrentHint" xml:space="preserve"><value>Сохранить кадрированное изображение из раздела заставок без изменения игры.</value></data>
+  <data name="PackNoPreview" xml:space="preserve"><value>Сначала подготовьте превью штатной заставки в основном разделе.</value></data>
+  <data name="PackRemoveImage" xml:space="preserve"><value>Удалить выбранный элемент</value></data>
+  <data name="PackCurrent" xml:space="preserve"><value>Текущее изображение игры</value></data>
+  <data name="PackReplacement" xml:space="preserve"><value>Изображение из набора</value></data>
+  <data name="PackApply" xml:space="preserve"><value>Применить отмеченные</value></data>
+  <data name="PackSafetyHint" xml:space="preserve"><value>Только штатные заставки. Закройте игру перед применением. Оригиналы сохраняются; импорт не меняет игру.</value></data>
+  <data name="PackNoInstallation" xml:space="preserve"><value>Сначала выберите установку в разделе заставок.</value></data>
+  <data name="PackStateApplied" xml:space="preserve"><value>Применено</value></data>
+  <data name="PackStateChanged" xml:space="preserve"><value>Отличается / применить</value></data>
+  <data name="PackStateMissing" xml:space="preserve"><value>Отсутствует на этом ПК</value></data>
+  <data name="PackStateInvalid" xml:space="preserve"><value>Несовместимо</value></data>
+  <data name="PackCancelled" xml:space="preserve"><value>Операция отменена.</value></data>
+  <data name="PackError" xml:space="preserve"><value>Ошибка операции: {0}</value></data>
+  <data name="PackRollbackError" xml:space="preserve"><value>Откат не завершён. Сохраните бэкапы и проверьте файлы: {0}</value></data>
+  <data name="PackEnterName" xml:space="preserve"><value>Введите название набора.</value></data>
+  <data name="PackSaved" xml:space="preserve"><value>Набор сохранён.</value></data>
+  <data name="PackDeleteConfirm" xml:space="preserve"><value>Удалить набор «{0}»? Файлы игры и бэкапы не изменятся.</value></data>
+  <data name="PackDeleted" xml:space="preserve"><value>Набор удалён. Файлы игры не изменены.</value></data>
+  <data name="PackImported" xml:space="preserve"><value>Набор импортирован. Проверьте его перед применением.</value></data>
+  <data name="PackExportExists" xml:space="preserve"><value>Выберите новое имя; существующий файл не перезаписан.</value></data>
+  <data name="PackExported" xml:space="preserve"><value>Набор экспортирован. Файл .oncescreen можно передать другим пользователям.</value></data>
+  <data name="PackChooseCollection" xml:space="preserve"><value>Сначала создайте или выберите набор.</value></data>
+  <data name="PackTooMany" xml:space="preserve"><value>Выбор превышает допустимый размер набора.</value></data>
+  <data name="PackImageCount" xml:space="preserve"><value>Выберите одно изображение или столько файлов, сколько отмечено заставок.</value></data>
+  <data name="PackPreparing" xml:space="preserve"><value>Подготовка изображения {0} из {1}...</value></data>
+  <data name="PackAdded" xml:space="preserve"><value>Изображения сохранены в наборе. Проверьте превью перед применением.</value></data>
+  <data name="PackRemoved" xml:space="preserve"><value>Элемент удалён из набора. Файлы игры не изменены.</value></data>
+  <data name="PackChooseEntries" xml:space="preserve"><value>Отметьте хотя бы один элемент набора для применения.</value></data>
+  <data name="PackIncompatible" xml:space="preserve"><value>Некоторые цели отсутствуют или несовместимы. Снимите отметки и проверьте остальные.</value></data>
+  <data name="PackAlreadyApplied" xml:space="preserve"><value>Отмеченные изображения уже применены.</value></data>
+  <data name="PackApplyConfirm" xml:space="preserve"><value>Заменить {0} выбранных изображений в {1}? Текущие файлы сначала будут сохранены. Перед продолжением закройте игру.</value></data>
+  <data name="PackApplied" xml:space="preserve"><value>Применено заставок: {0}. Проверьте их в игре.</value></data>
+  <data name="RestoreAll" xml:space="preserve"><value>Восстановить оригиналы</value></data>
+  <data name="RestoreAllHint" xml:space="preserve"><value>Восстановить самый ранний локальный бэкап каждой заставки в активной папке, не обязательно заводской оригинал.</value></data>
+  <data name="RestoreAllBlocked" xml:space="preserve"><value>Целевой файл или бэкап отсутствует либо повреждён. Восстановление не выполнено.</value></data>
+  <data name="RestoreAllNoChanges" xml:space="preserve"><value>Нет изменений для восстановления в этой папке.</value></data>
+  <data name="RestoreAllConfirm" xml:space="preserve"><value>Восстановить самый ранний локальный бэкап для {0} заставок в режиме «{1}»? Текущие изображения сначала будут сохранены.</value></data>
+  <data name="RestoreAllDone" xml:space="preserve"><value>Восстановлено заставок из бэкапов: {0}.</value></data>
+  <data name="CropHint" xml:space="preserve"><value>Перетаскивайте для смещения, прокручивайте для масштаба</value></data>
+  <data name="CropReset" xml:space="preserve"><value>Сбросить кадрирование</value></data>
+  <data name="GallerySearch" xml:space="preserve"><value>Поиск по имени файла</value></data>
+  <data name="GalleryFilter" xml:space="preserve"><value>Фильтр по статусу</value></data>
+  <data name="GallerySort" xml:space="preserve"><value>Сортировка</value></data>
+  <data name="GalleryOriginal" xml:space="preserve"><value>Оригинал (бэкап)</value></data>
+  <data name="GalleryModified" xml:space="preserve"><value>Изменённые</value></data>
+  <data name="GalleryPinned" xml:space="preserve"><value>Закреплённые</value></data>
+  <data name="GalleryUnknown" xml:space="preserve"><value>Не проверены</value></data>
+  <data name="GalleryNewest" xml:space="preserve"><value>Сначала новые</value></data>
+  <data name="GalleryOldest" xml:space="preserve"><value>Сначала старые</value></data>
+  <data name="GalleryNameAsc" xml:space="preserve"><value>Имя А–Я</value></data>
+  <data name="GalleryNameDesc" xml:space="preserve"><value>Имя Я–А</value></data>
+  <data name="GalleryLargest" xml:space="preserve"><value>Сначала большие</value></data>
+  <data name="GallerySmallest" xml:space="preserve"><value>Сначала маленькие</value></data>
+  <data name="GalleryCount" xml:space="preserve"><value>{0} из {1} изображений</value></data>
+  <data name="GalleryNoResults" xml:space="preserve"><value>Нет подходящих изображений. Измените поиск или фильтр.</value></data>
+  <data name="GalleryStateOriginalHint" xml:space="preserve"><value>Совпадает с самым ранним доступным локальным бэкапом, не обязательно с заводским изображением игры.</value></data>
+  <data name="GalleryStateModifiedHint" xml:space="preserve"><value>Отличается от самого раннего доступного локального бэкапа.</value></data>
+  <data name="GalleryStateUnknownHint" xml:space="preserve"><value>Нет полной доступной исходной резервной копии для сравнения.</value></data>
+  <data name="PackReapplyNotice" xml:space="preserve"><value>Ранее применённые заставки изменены или отсутствуют: {0}. Проверьте сохранённый набор перед повторным применением.</value></data>
+  <data name="PackReviewChanged" xml:space="preserve"><value>Проверить набор</value></data>
+  <data name="PackDismissNotice" xml:space="preserve"><value>Скрыть</value></data>
+  <data name="PackTrackingFailed" xml:space="preserve"><value>Не удалось сохранить статус повторного применения: {0}</value></data>
 </root>
 

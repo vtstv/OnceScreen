@@ -327,5 +327,81 @@
   <data name="GaiaFixedOutput" xml:space="preserve"><value>The game image stays 1920 × 1080 PNG.</value></data>
   <data name="PreviewTargetFormat" xml:space="preserve"><value>PNG · {0} × {1}</value></data>
   <data name="AboutWebsiteLabel" xml:space="preserve"><value>Website</value></data>
+  <data name="NavCollections" xml:space="preserve"><value>Collections</value></data>
+  <data name="PackLibrary" xml:space="preserve"><value>Saved collections</value></data>
+  <data name="PackName" xml:space="preserve"><value>Collection name</value></data>
+  <data name="PackNew" xml:space="preserve"><value>Create new</value></data>
+  <data name="PackRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="PackImport" xml:space="preserve"><value>Import</value></data>
+  <data name="PackExport" xml:space="preserve"><value>Export</value></data>
+  <data name="PackChooseTargets" xml:space="preserve"><value>Select game screens</value></data>
+  <data name="PackTargetsHint" xml:space="preserve"><value>Check only the intended screens. One image for all, or files matched by name order.</value></data>
+  <data name="PackContents" xml:space="preserve"><value>Collection contents</value></data>
+  <data name="PackContentsHint" xml:space="preserve"><value>Select a row to compare. Check the entries to apply.</value></data>
+  <data name="PackAddImages" xml:space="preserve"><value>Add image(s)</value></data>
+  <data name="PackAddCurrent" xml:space="preserve"><value>Add current preview</value></data>
+  <data name="PackAddCurrentHint" xml:space="preserve"><value>Save the adjusted image from Loading Screens without changing the game.</value></data>
+  <data name="PackNoPreview" xml:space="preserve"><value>Prepare a default-screen preview in Loading Screens first.</value></data>
+  <data name="PackRemoveImage" xml:space="preserve"><value>Remove selected entry</value></data>
+  <data name="PackCurrent" xml:space="preserve"><value>Current game image</value></data>
+  <data name="PackReplacement" xml:space="preserve"><value>Saved replacement</value></data>
+  <data name="PackApply" xml:space="preserve"><value>Apply checked screens</value></data>
+  <data name="PackSafetyHint" xml:space="preserve"><value>Default screens only. Close the game before applying. Local originals are backed up; importing never changes the game.</value></data>
+  <data name="PackNoInstallation" xml:space="preserve"><value>Select an installation in Loading Screens first.</value></data>
+  <data name="PackStateApplied" xml:space="preserve"><value>Applied</value></data>
+  <data name="PackStateChanged" xml:space="preserve"><value>Different / reapply</value></data>
+  <data name="PackStateMissing" xml:space="preserve"><value>Missing on this PC</value></data>
+  <data name="PackStateInvalid" xml:space="preserve"><value>Incompatible</value></data>
+  <data name="PackCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="PackError" xml:space="preserve"><value>Operation failed: {0}</value></data>
+  <data name="PackRollbackError" xml:space="preserve"><value>Rollback was incomplete. Keep the backups and inspect the files: {0}</value></data>
+  <data name="PackEnterName" xml:space="preserve"><value>Enter a collection name.</value></data>
+  <data name="PackSaved" xml:space="preserve"><value>Collection saved.</value></data>
+  <data name="PackDeleteConfirm" xml:space="preserve"><value>Delete collection '{0}'? Game files and backups will not be changed.</value></data>
+  <data name="PackDeleted" xml:space="preserve"><value>Collection deleted. Game files unchanged.</value></data>
+  <data name="PackImported" xml:space="preserve"><value>Collection imported. Review it before applying.</value></data>
+  <data name="PackExportExists" xml:space="preserve"><value>Choose a new filename; the existing file was not overwritten.</value></data>
+  <data name="PackExported" xml:space="preserve"><value>Collection exported. Share the .oncescreen file with other users.</value></data>
+  <data name="PackChooseCollection" xml:space="preserve"><value>Create or select a collection first.</value></data>
+  <data name="PackTooMany" xml:space="preserve"><value>The selection exceeds the collection size limit.</value></data>
+  <data name="PackImageCount" xml:space="preserve"><value>Choose one image or exactly as many images as checked screens.</value></data>
+  <data name="PackPreparing" xml:space="preserve"><value>Preparing image {0} of {1}...</value></data>
+  <data name="PackAdded" xml:space="preserve"><value>Images saved in the collection; review the previews before applying.</value></data>
+  <data name="PackRemoved" xml:space="preserve"><value>Entry removed from collection. Game files unchanged.</value></data>
+  <data name="PackChooseEntries" xml:space="preserve"><value>Check at least one collection entry to apply.</value></data>
+  <data name="PackIncompatible" xml:space="preserve"><value>Some selected targets are missing or incompatible. Uncheck them and review the remaining targets.</value></data>
+  <data name="PackAlreadyApplied" xml:space="preserve"><value>The checked images are already applied.</value></data>
+  <data name="PackApplyConfirm" xml:space="preserve"><value>Replace {0} selected game images in {1}? All current originals will be backed up first. Close the game before proceeding.</value></data>
+  <data name="PackApplied" xml:space="preserve"><value>Applied {0} screen(s). Verify them in the game.</value></data>
+  <data name="RestoreAll" xml:space="preserve"><value>Restore originals</value></data>
+  <data name="RestoreAllHint" xml:space="preserve"><value>Restore the earliest local backup for each screen in the active game folder (not necessarily factory artwork).</value></data>
+  <data name="RestoreAllBlocked" xml:space="preserve"><value>A target or backup is missing, invalid, or corrupted. Nothing was restored.</value></data>
+  <data name="RestoreAllNoChanges" xml:space="preserve"><value>No restorable differences in this folder.</value></data>
+  <data name="RestoreAllConfirm" xml:space="preserve"><value>Restore the earliest available local backup for {0} screen(s) in {1}? Current images will be backed up first.</value></data>
+  <data name="RestoreAllDone" xml:space="preserve"><value>Restored {0} screen(s) from local backups.</value></data>
+  <data name="CropHint" xml:space="preserve"><value>Drag to position; scroll to zoom</value></data>
+  <data name="CropReset" xml:space="preserve"><value>Reset crop</value></data>
+  <data name="GallerySearch" xml:space="preserve"><value>Search by filename</value></data>
+  <data name="GalleryFilter" xml:space="preserve"><value>Filter by status</value></data>
+  <data name="GallerySort" xml:space="preserve"><value>Sort by</value></data>
+  <data name="GalleryOriginal" xml:space="preserve"><value>Original (backup)</value></data>
+  <data name="GalleryModified" xml:space="preserve"><value>Modified</value></data>
+  <data name="GalleryPinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="GalleryUnknown" xml:space="preserve"><value>Unverified</value></data>
+  <data name="GalleryNewest" xml:space="preserve"><value>Newest first</value></data>
+  <data name="GalleryOldest" xml:space="preserve"><value>Oldest first</value></data>
+  <data name="GalleryNameAsc" xml:space="preserve"><value>Name A–Z</value></data>
+  <data name="GalleryNameDesc" xml:space="preserve"><value>Name Z–A</value></data>
+  <data name="GalleryLargest" xml:space="preserve"><value>Largest first</value></data>
+  <data name="GallerySmallest" xml:space="preserve"><value>Smallest first</value></data>
+  <data name="GalleryCount" xml:space="preserve"><value>{0} of {1} images</value></data>
+  <data name="GalleryNoResults" xml:space="preserve"><value>No matching images. Change the search or filter.</value></data>
+  <data name="GalleryStateOriginalHint" xml:space="preserve"><value>Matches the oldest available local backup, not necessarily the game's factory image.</value></data>
+  <data name="GalleryStateModifiedHint" xml:space="preserve"><value>Differs from the oldest available local backup.</value></data>
+  <data name="GalleryStateUnknownHint" xml:space="preserve"><value>No complete, readable original backup to compare.</value></data>
+  <data name="PackReapplyNotice" xml:space="preserve"><value>{0} previously applied screen(s) now differ or are missing. Review their saved collection before reapplying.</value></data>
+  <data name="PackReviewChanged" xml:space="preserve"><value>Review set</value></data>
+  <data name="PackDismissNotice" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="PackTrackingFailed" xml:space="preserve"><value>Saved reapply status could not be updated: {0}</value></data>
 </root>
 

@@ -15,6 +15,11 @@ public partial class MainWindow : FluentWindow
     public MainWindow()
     {
         InitializeComponent();
+        Closing += (_, e) =>
+        {
+            if (DataContext is MainViewModel vm && (vm.Collections.IsBusy || vm.Backups.IsBusy || vm.Replacer.IsBusy))
+                e.Cancel = true;
+        };
     }
 
     private void ImageDropZone_DragOver(object sender, DragEventArgs e)

@@ -5,6 +5,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using OnceScreen.Core.Models;
+using OnceScreen.App.Services;
 
 namespace OnceScreen.App.ViewModels;
 
@@ -25,10 +26,22 @@ public sealed partial class PhotoSlotItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isManagedByOnceScreen;
 
-    public PhotoSlotItemViewModel(PhotoSlot slot, bool isPinned, bool isManagedByOnceScreen)
+    public SlotModificationState Modification { get; }
+    public string ModificationLabel => LocalizationService.Instance["Gallery" + Modification];
+    public string ModificationHint => LocalizationService.Instance["GalleryState" + Modification + "Hint"];
+
+    public void NotifyLocalizationChanged()
+    {
+        OnPropertyChanged(nameof(ModificationLabel));
+        OnPropertyChanged(nameof(ModificationHint));
+    }
+
+    public PhotoSlotItemViewModel(PhotoSlot slot, bool isPinned, bool isManagedByOnceScreen,
+        SlotModificationState modification = SlotModificationState.Unknown)
     {
         Slot = slot;
         _isPinned = isPinned;
         _isManagedByOnceScreen = isManagedByOnceScreen;
+        Modification = modification;
     }
 }
