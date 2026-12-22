@@ -33,6 +33,68 @@
       <SolidColorBrush x:Key="OnceErrorBrush" Color="#922F31" />
       <SolidColorBrush x:Key="OnceMediaBrush" Color="#222932" />
       <converters:FilePathToImageSourceConverter x:Key="FilePathToPreview" DecodePixelWidth="1600" />
+      <!-- A dedicated scrollbar gutter prevents the Fluent overlay from obscuring row actions. -->
+      <ControlTemplate x:Key="OnceVerticalScrollTemplate" TargetType="ScrollViewer">
+        <Grid ClipToBounds="True">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="16" />
+          </Grid.ColumnDefinitions>
+          <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  CanContentScroll="{TemplateBinding CanContentScroll}"
+                                  Margin="{TemplateBinding Padding}" ClipToBounds="True" />
+          <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1"
+                     Orientation="Vertical" Width="12" Margin="4,1,0,1"
+                     Focusable="False" IsTabStop="False"
+                     Maximum="{TemplateBinding ScrollableHeight}"
+                     ViewportSize="{TemplateBinding ViewportHeight}"
+                     Value="{Binding VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                     Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}">
+            <ScrollBar.Template>
+              <ControlTemplate TargetType="ScrollBar">
+                <Grid Background="Transparent" ClipToBounds="True">
+                  <Border Width="4" CornerRadius="2" Background="{DynamicResource OnceCardBorderBrush}" Opacity="0.45" />
+                  <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
+                    <Track.DecreaseRepeatButton>
+                      <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=ScrollViewer}}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Focusable="False" IsTabStop="False">
+                        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate></RepeatButton.Template>
+                      </RepeatButton>
+                    </Track.DecreaseRepeatButton>
+                    <Track.Thumb>
+                      <Thumb Focusable="False">
+                        <Thumb.Template>
+                          <ControlTemplate TargetType="Thumb">
+                            <Border x:Name="Grip" Width="6" CornerRadius="3" Background="{DynamicResource OnceMutedTextBrush}" Opacity="0.7" />
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Width" Value="8"/><Setter TargetName="Grip" Property="Opacity" Value="1"/></Trigger>
+                              <Trigger Property="IsDragging" Value="True"><Setter TargetName="Grip" Property="Width" Value="8"/><Setter TargetName="Grip" Property="Background" Value="{DynamicResource OnceAccentBrush}"/><Setter TargetName="Grip" Property="Opacity" Value="1"/></Trigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </Thumb.Template>
+                      </Thumb>
+                    </Track.Thumb>
+                    <Track.IncreaseRepeatButton>
+                      <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=ScrollViewer}}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Focusable="False" IsTabStop="False">
+                        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate></RepeatButton.Template>
+                      </RepeatButton>
+                    </Track.IncreaseRepeatButton>
+                  </Track>
+                </Grid>
+              </ControlTemplate>
+            </ScrollBar.Template>
+          </ScrollBar>
+        </Grid>
+      </ControlTemplate>
+      <ControlTemplate x:Key="OnceVerticalListTemplate" TargetType="ListBox">
+        <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}"
+                      Template="{StaticResource OnceVerticalScrollTemplate}"
+                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                      CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}">
+          <ItemsPresenter />
+        </ScrollViewer>
+      </ControlTemplate>
       <!-- Simple single-stroke interface glyphs, not game artwork. -->
       <Geometry x:Key="OnceImageGlyph">M 2,3 H 18 V 16 H 2 Z M 4,13 L 8,9 11,12 15,7 17,10</Geometry>
       <Geometry x:Key="OnceHistoryGlyph">M 4,6 A 7,7 0 1 1 3,13 M 4,6 V 2 M 4,6 H 8 M 10,5 V 10 L 13,12</Geometry>

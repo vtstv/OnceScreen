@@ -111,7 +111,7 @@
                     <ui:Button Command="{Binding ShowAllSlotsCommand}" Padding="7,4" Margin="0,0,5,0" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[FilterAll]}"/>
                     <ui:Button Command="{Binding ShowOnceScreenSlotsCommand}" Padding="7,4" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[FilterOnceScreenOnly]}"/>
                   </WrapPanel>
-                  <ListBox Grid.Row="2" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" ItemsSource="{Binding PhotoSlots}" SelectedItem="{Binding SelectedSlot}" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLength="1" VirtualizingPanel.CacheLengthUnit="Page" ScrollViewer.CanContentScroll="True">
+                  <ListBox Grid.Row="2" Template="{StaticResource OnceVerticalListTemplate}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" ItemsSource="{Binding PhotoSlots}" SelectedItem="{Binding SelectedSlot}" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLength="1" VirtualizingPanel.CacheLengthUnit="Page" ScrollViewer.CanContentScroll="True">
                     <ListBox.ItemContainerStyle>
                       <Style TargetType="ListBoxItem">
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -142,7 +142,7 @@
                       </Style>
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate><DataTemplate>
-                      <Grid Margin="0,2,9,2" ToolTip="{Binding DisplayName}">
+                      <Grid Margin="0,2,0,2" ToolTip="{Binding DisplayName}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <Border Width="74" Height="42" CornerRadius="4" Background="{DynamicResource OnceMediaBrush}" ClipToBounds="True">
                           <controls:SlotThumbnail Slot="{Binding Slot}" Stretch="UniformToFill"/>
@@ -283,7 +283,7 @@
                   CornerRadius="10"
                   Padding="12">
             <Grid>
-              <ListBox ItemsSource="{Binding Backups}"
+              <ListBox ItemsSource="{Binding Backups}" Template="{StaticResource OnceVerticalListTemplate}" ScrollViewer.CanContentScroll="True"
                        Background="Transparent"
                        BorderThickness="0">
                 <ListBox.ItemContainerStyle>
@@ -376,7 +376,7 @@
 
         <!-- SECTION 3: SETTINGS -->
         <ScrollViewer Visibility="{Binding IsSettingsActive, Converter={StaticResource BoolToVisibility}}"
-                      VerticalScrollBarVisibility="Auto"
+                      Template="{StaticResource OnceVerticalScrollTemplate}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       Padding="0,0,6,0">
           <Border DataContext="{Binding Settings}"
                   VerticalAlignment="Top"
@@ -570,7 +570,7 @@
 
         <!-- SECTION 4: ABOUT -->
         <ScrollViewer Visibility="{Binding IsAboutActive, Converter={StaticResource BoolToVisibility}}"
-                      VerticalScrollBarVisibility="Auto"
+                      Template="{StaticResource OnceVerticalScrollTemplate}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       Padding="0,0,6,0">
           <Border DataContext="{Binding About}"
                   VerticalAlignment="Top"
