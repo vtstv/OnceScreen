@@ -472,5 +472,40 @@
   <data name="PackNoModified" xml:space="preserve"><value>No modified default screens found in the active installation.</value></data>
   <data name="PackAddModifiedConfirm" xml:space="preserve"><value>Capture {0} modified default screen(s) from the game into collection “{1}”? Game files and backups will not be changed.</value></data>
   <data name="PackAddedModified" xml:space="preserve"><value>Captured {0} modified screen(s) into the collection. You can now export or reapply them after game updates.</value></data>
+  <data name="ModeDefaultSingle" xml:space="preserve"><value>Default (Single)</value></data>
+  <data name="ModeDefaultBatch" xml:space="preserve"><value>Batch (Default)</value></data>
+  <data name="StepsDefaultSingle" xml:space="preserve"><value>1. Select a screen on the left  →  2. Choose or drop an image and crop  →  3. Click Backup &amp; Replace (close the game first)</value></data>
+  <data name="StepsDefaultBatch" xml:space="preserve"><value>1. Check screens on the left  →  2. Pick images/folder and fill mode  →  3. Apply to game or save as a collection</value></data>
+  <data name="StepsAlbum" xml:space="preserve"><value>1. Take a photo in Once Human (Tab → Camera)  →  2. Mark it with the hourglass icon (N)  →  3. Replace it here while the game is closed</value></data>
+  <data name="BatchFillModeLabel" xml:space="preserve"><value>When fewer images than screens</value></data>
+  <data name="BatchFillFirstN" xml:space="preserve"><value>First N only (leave rest untouched)</value></data>
+  <data name="BatchFillRoundRobin" xml:space="preserve"><value>Repeat in order (1, 2, 3, 1, 2…)</value></data>
+  <data name="BatchFillRandom" xml:space="preserve"><value>Repeat randomly (balanced)</value></data>
+  <data name="BatchRepeatRoundRobinNote" xml:space="preserve"><value>All {0} checked screen(s) will be filled by repeating {1} image(s) in order so only your images appear.</value></data>
+  <data name="BatchRepeatRandomNote" xml:space="preserve"><value>All {0} checked screen(s) will be filled randomly and evenly using {1} image(s).</value></data>
+  <data name="BtnShuffleBatch" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="BtnSaveToCollection" xml:space="preserve"><value>Save to collection</value></data>
+  <data name="SaveBatchCollectionTitle" xml:space="preserve"><value>Save batch to collection</value></data>
+  <data name="SaveBatchCollectionHint" xml:space="preserve"><value>Save all {0} paired loading screen(s) into a portable collection without modifying the game.</value></data>
+  <data name="SaveBatchCollectionNew" xml:space="preserve"><value>Create a new collection</value></data>
+  <data name="SaveBatchCollectionExisting" xml:space="preserve"><value>Add/update an existing collection</value></data>
+  <data name="SaveBatchCollectionDefaultName" xml:space="preserve"><value>Batch {0}</value></data>
+  <data name="SaveBatchCollectionSuccess" xml:space="preserve"><value>Saved {0} screen(s) into collection “{1}”.</value></data>
+  <data name="PackNoSources" xml:space="preserve"><value>No supported images (PNG, JPG, WebP, BMP) found in selection.</value></data>
+  <data name="PackAddedCount" xml:space="preserve"><value>Saved {0} image(s) into the collection. Review the previews before applying.</value></data>
+  <data name="BtnHelp" xml:space="preserve"><value>Help</value></data>
+  <data name="HelpDialogTitle" xml:space="preserve"><value>How OnceScreen works</value></data>
+  <data name="HelpDialogHeading" xml:space="preserve"><value>Quick guide</value></data>
+  <data name="HelpDialogIntro" xml:space="preserve"><value>Close Once Human before replacing or restoring images. All originals are backed up automatically.</value></data>
+  <data name="HelpModeSingleTitle" xml:space="preserve"><value>Default (Single)</value></data>
+  <data name="HelpModeSingleBody" xml:space="preserve"><value>Replace one stock loading screen at a time from gaia/images. Supports live before/after comparison, drag-and-zoom cropping, and full-screen preview.</value></data>
+  <data name="HelpModeBatchTitle" xml:space="preserve"><value>Batch (Default)</value></data>
+  <data name="HelpModeBatchBody" xml:space="preserve"><value>Check up to all stock screens, choose multiple files or a folder, or drop them into the window. If you have fewer images than screens (e.g., 5 images for 25 screens), choose “Repeat in order” or “Repeat randomly (balanced)” so only your images appear instead of stock ones. Use “Save to collection” to keep the set for later.</value></data>
+  <data name="HelpModeAlbumTitle" xml:space="preserve"><value>Game Album</value></data>
+  <data name="HelpModeAlbumBody" xml:space="preserve"><value>Take a photo inside Once Human (Tab → Camera → Save to Album), open the album (N), and mark it with the map + hourglass icon. Close the game and replace the photo here. Upload to Cloud in-game if needed.</value></data>
+  <data name="HelpCollectionsTitle" xml:space="preserve"><value>Collections (.oncescreen)</value></data>
+  <data name="HelpCollectionsBody" xml:space="preserve"><value>Save reusable sets of prepared loading screens, share them as a single .oncescreen file, and quickly reapply them after game updates. Use “Capture modified from game” to import screens you already replaced via Single or Batch mode.</value></data>
+  <data name="HelpSafetyTitle" xml:space="preserve"><value>Safety &amp; Backups</value></data>
+  <data name="HelpSafetyBody" xml:space="preserve"><value>OnceScreen only touches local PNG cache files — never executables, anti-cheat files, or game archives. If a batch fails or is canceled, changes roll back automatically. Visit Backups at any time to restore originals or specific revisions.</value></data>
 </root>
 

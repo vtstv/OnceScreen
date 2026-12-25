@@ -472,5 +472,40 @@
   <data name="PackNoModified" xml:space="preserve"><value>В выбранной установке нет изменённых дефолтных экранов.</value></data>
   <data name="PackAddModifiedConfirm" xml:space="preserve"><value>Сохранить {0} изменённых дефолтных экранов из игры в коллекцию «{1}»? Файлы игры и бэкапы не изменятся.</value></data>
   <data name="PackAddedModified" xml:space="preserve"><value>В коллекцию сохранено изменённых экранов: {0}. Теперь набор можно экспортировать или повторно применять после обновлений игры.</value></data>
+  <data name="ModeDefaultSingle" xml:space="preserve"><value>Дефолтные (одиночная)</value></data>
+  <data name="ModeDefaultBatch" xml:space="preserve"><value>Пакетная (дефолтные)</value></data>
+  <data name="StepsDefaultSingle" xml:space="preserve"><value>1. Выбери экран слева  →  2. Подбери или перетащи фото и кадрируй  →  3. Нажми «Бэкап и заменить» (закрой игру)</value></data>
+  <data name="StepsDefaultBatch" xml:space="preserve"><value>1. Отметь экраны слева  →  2. Выбери файлы/папку и режим заполнения  →  3. Примени или сохрани в коллекцию</value></data>
+  <data name="StepsAlbum" xml:space="preserve"><value>1. Сделай фото в игре (Tab → Камера)  →  2. Отметь песочными часами (N)  →  3. Замени здесь при закрытой игре</value></data>
+  <data name="BatchFillModeLabel" xml:space="preserve"><value>Если картинок меньше, чем экранов</value></data>
+  <data name="BatchFillFirstN" xml:space="preserve"><value>Только первые N (остальные не трогать)</value></data>
+  <data name="BatchFillRoundRobin" xml:space="preserve"><value>Заполнить все по кругу (1, 2, 3…)</value></data>
+  <data name="BatchFillRandom" xml:space="preserve"><value>Заполнить все случайно (равномерно)</value></data>
+  <data name="BatchRepeatRoundRobinNote" xml:space="preserve"><value>Все {0} отмеченных экранов будут заполнены повтором {1} картинок по кругу — в игре будут только твои изображения.</value></data>
+  <data name="BatchRepeatRandomNote" xml:space="preserve"><value>Все {0} отмеченных экранов будут заполнены случайно и равномерно из {1} картинок.</value></data>
+  <data name="BtnShuffleBatch" xml:space="preserve"><value>Перемешать</value></data>
+  <data name="BtnSaveToCollection" xml:space="preserve"><value>Сохранить в коллекцию</value></data>
+  <data name="SaveBatchCollectionTitle" xml:space="preserve"><value>Сохранение в коллекцию</value></data>
+  <data name="SaveBatchCollectionHint" xml:space="preserve"><value>Сохранить все {0} сопоставленных экранов в переносимую коллекцию без изменения файлов игры.</value></data>
+  <data name="SaveBatchCollectionNew" xml:space="preserve"><value>Создать новую коллекцию</value></data>
+  <data name="SaveBatchCollectionExisting" xml:space="preserve"><value>Добавить или обновить существующую</value></data>
+  <data name="SaveBatchCollectionDefaultName" xml:space="preserve"><value>Набор {0}</value></data>
+  <data name="SaveBatchCollectionSuccess" xml:space="preserve"><value>В коллекцию «{1}» сохранено экранов: {0}.</value></data>
+  <data name="PackNoSources" xml:space="preserve"><value>В выборе не найдено поддерживаемых изображений (PNG, JPG, WebP, BMP).</value></data>
+  <data name="PackAddedCount" xml:space="preserve"><value>В коллекцию сохранено изображений: {0}. Проверьте превью перед применением.</value></data>
+  <data name="BtnHelp" xml:space="preserve"><value>Справка</value></data>
+  <data name="HelpDialogTitle" xml:space="preserve"><value>Как работает OnceScreen</value></data>
+  <data name="HelpDialogHeading" xml:space="preserve"><value>Краткая инструкция</value></data>
+  <data name="HelpDialogIntro" xml:space="preserve"><value>Закрывайте Once Human перед заменой или восстановлением изображений. Все оригиналы сохраняются в бэкап автоматически.</value></data>
+  <data name="HelpModeSingleTitle" xml:space="preserve"><value>Дефолтные (одиночная)</value></data>
+  <data name="HelpModeSingleBody" xml:space="preserve"><value>Замена одной штатной заставки из gaia/images за раз. Есть сравнение «до/после», кадрирование мышкой и просмотр на весь экран.</value></data>
+  <data name="HelpModeBatchTitle" xml:space="preserve"><value>Пакетная (дефолтные)</value></data>
+  <data name="HelpModeBatchBody" xml:space="preserve"><value>Отметьте до всех 25+ штатных экранов, выберите файлы, папку или перетащите их в окно. Если картинок меньше (например, 5 на 25 экранов), выберите «Заполнить все по кругу» или «Заполнить все случайно (равномерно)» — тогда в игре будут показываться только ваши картинки. Нажмите «Сохранить в коллекцию», чтобы оставить набор на будущее.</value></data>
+  <data name="HelpModeAlbumTitle" xml:space="preserve"><value>Альбом игры</value></data>
+  <data name="HelpModeAlbumBody" xml:space="preserve"><value>Сделайте снимок в Once Human (Tab → Камера → Сохранить в альбом), откройте альбом (N) и отметьте иконку карты с песочными часами. Закройте игру и замените фото здесь. При необходимости нажмите Upload to Cloud в игре.</value></data>
+  <data name="HelpCollectionsTitle" xml:space="preserve"><value>Коллекции (.oncescreen)</value></data>
+  <data name="HelpCollectionsBody" xml:space="preserve"><value>Храните готовые наборы заставок, делитесь ими одним файлом .oncescreen и быстро возвращайте после обновлений игры. Кнопка «Забрать изменённые из игры» автоматически сохранит уже заменённые экраны в выбранную коллекцию.</value></data>
+  <data name="HelpSafetyTitle" xml:space="preserve"><value>Безопасность и бэкапы</value></data>
+  <data name="HelpSafetyBody" xml:space="preserve"><value>OnceScreen меняет только локальные PNG-файлы кэша — никогда не трогает исполняемые файлы, античит или архивы игры. При любой ошибке или отмене изменения откатываются автоматически. Во вкладке «Бэкапы» можно вернуть оригиналы в любой момент.</value></data>
 </root>
 

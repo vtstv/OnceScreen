@@ -27,6 +27,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
     private readonly IBackupService _backupService;
     private readonly IImageOptimizerService _optimizer;
     private readonly BatchScreenService _batchScreenService;
+    private readonly CollectionService _collectionService;
     private CancellationTokenSource? _previewCancellation;
     private (string Source, long Modified, long Length, ImageOptimizationOptions Options)? _previewKey;
 
@@ -160,11 +161,44 @@ public sealed partial class ReplacerViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowBatchToggle))]
     [NotifyPropertyChangedFor(nameof(ShowBatchPanel))]
     [NotifyPropertyChangedFor(nameof(ShowSinglePanel))]
+    [NotifyPropertyChangedFor(nameof(IsModeDefaultSingle))]
+    [NotifyPropertyChangedFor(nameof(IsModeDefaultBatch))]
+    [NotifyPropertyChangedFor(nameof(IsModeAlbum))]
+    [NotifyPropertyChangedFor(nameof(WorkflowStepsText))]
     [NotifyPropertyChangedFor(nameof(CanApplyBatch))]
+    [NotifyPropertyChangedFor(nameof(CanSaveBatchToCollection))]
     [NotifyPropertyChangedFor(nameof(SlotHeader))]
     [NotifyPropertyChangedFor(nameof(SlotHint))]
     [NotifyPropertyChangedFor(nameof(EmptySlotsMessage))]
     private bool _useDefaultScreens = true;
+
+    public bool IsModeDefaultSingle => UseDefaultScreens && !IsBatchMode;
+    public bool IsModeDefaultBatch => UseDefaultScreens && IsBatchMode;
+    public bool IsModeAlbum => !UseDefaultScreens;
+
+    public string WorkflowStepsText => LocalizationService.Instance[
+        IsModeAlbum ? "StepsAlbum" : IsModeDefaultBatch ? "StepsDefaultBatch" : "StepsDefaultSingle"];
+
+    [RelayCommand]
+    private void SelectDefaultSingleMode()
+    {
+        UseDefaultScreens = true;
+        IsBatchMode = false;
+    }
+
+    [RelayCommand]
+    private void SelectDefaultBatchMode()
+    {
+        UseDefaultScreens = true;
+        IsBatchMode = true;
+    }
+
+    [RelayCommand]
+    private void SelectAlbumMode()
+    {
+        UseDefaultScreens = false;
+        IsBatchMode = false;
+    }
 
     [RelayCommand]
     private void ShowDefaultScreens() => UseDefaultScreens = true;
@@ -224,6 +258,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanReplace))]
     [NotifyPropertyChangedFor(nameof(CanApplyBatch))]
+    [NotifyPropertyChangedFor(nameof(CanSaveBatchToCollection))]
     [NotifyPropertyChangedFor(nameof(CanAdjustCrop))]
     private bool _isBusy;
 
@@ -267,7 +302,8 @@ public sealed partial class ReplacerViewModel : ObservableObject
         ISettingsService settingsService,
         IBackupService backupService,
         IImageOptimizerService optimizer,
-        BatchScreenService batchScreenService)
+        BatchScreenService batchScreenService,
+        CollectionService collectionService)
     {
         _gameDetector = gameDetector;
         _photoSlotService = photoSlotService;
@@ -276,6 +312,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
         _backupService = backupService;
         _optimizer = optimizer;
         _batchScreenService = batchScreenService;
+        _collectionService = collectionService;
 
         LocalizationService.Instance.PropertyChanged += (_, _) =>
         {
@@ -284,6 +321,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
             OnPropertyChanged(nameof(SlotHeader));
             OnPropertyChanged(nameof(SlotHint));
             OnPropertyChanged(nameof(ComparisonNote));
+            OnPropertyChanged(nameof(WorkflowStepsText));
             NotifyBatchPropertiesChanged();
             foreach (var row in _galleryRows.Values)
                 row.NotifyLocalizationChanged();

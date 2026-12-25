@@ -74,4 +74,9 @@ public partial class MainWindow : FluentWindow
             vm.Replacer.SetBatchSourcePaths(files);
         }
     }
+
+    private void HelpButton_Click(object sender, RoutedEventArgs e)
+    {
+        new HelpDialog(this).ShowDialog();
+    }
 }

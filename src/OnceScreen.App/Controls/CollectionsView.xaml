@@ -95,7 +95,15 @@
             </DataTemplate></ListBox.ItemTemplate>
           </ListBox>
           <StackPanel Grid.Row="2">
-            <ui:Button Margin="0,5,0,0" HorizontalAlignment="Stretch" Command="{Binding AddImagesCommand}" IsEnabled="{Binding Candidates.HasSelection}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddImages]}"/>
+            <TextBlock FontSize="10.5" Foreground="{DynamicResource OnceMutedTextBrush}" Margin="1,5,0,2"
+                       Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillModeLabel]}"/>
+            <ComboBox SelectedValue="{Binding SelectedFillMode}" SelectedValuePath="Tag" FontSize="11" Margin="0,0,0,4"
+                      AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillModeLabel]}">
+              <ComboBoxItem Tag="{x:Static models:BatchFillMode.FirstN}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillFirstN]}"/>
+              <ComboBoxItem Tag="{x:Static models:BatchFillMode.RepeatRoundRobin}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillRoundRobin]}"/>
+              <ComboBoxItem Tag="{x:Static models:BatchFillMode.RepeatRandomBalanced}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillRandom]}"/>
+            </ComboBox>
+            <ui:Button Margin="0,2,0,0" HorizontalAlignment="Stretch" Command="{Binding AddImagesCommand}" IsEnabled="{Binding Candidates.HasSelection}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddImages]}"/>
             <ui:Button Margin="0,4,0,0" HorizontalAlignment="Stretch" Command="{Binding AddModifiedFromGameCommand}" IsEnabled="{Binding HasModifiedCandidates}" Content="{Binding AddModifiedButtonText}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddModifiedHint]}"/>
             <ui:Button Margin="0,4,0,0" HorizontalAlignment="Stretch" Command="{Binding AddCurrentPreviewCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddCurrent]}" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[PackAddCurrentHint]}"/>
           </StackPanel>

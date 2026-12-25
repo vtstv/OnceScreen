@@ -30,7 +30,18 @@
       <ui:TitleBar.Icon><ui:ImageIcon Source="pack://application:,,,/OnceScreen;component/Assets/OnceScreen.png"/></ui:TitleBar.Icon>
     </ui:TitleBar>
     <Border Grid.Row="1" Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="0,0,0,1" Padding="14,6">
-      <WrapPanel>
+      <DockPanel>
+        <ui:Button DockPanel.Dock="Right" Padding="10,7" Appearance="Transparent" VerticalAlignment="Center"
+                   Click="HelpButton_Click" ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[HelpDialogTitle]}"
+                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnHelp]}">
+          <StackPanel Orientation="Horizontal">
+            <Border Width="17" Height="17" CornerRadius="8.5" BorderBrush="{DynamicResource OnceAccentBrush}" BorderThickness="1.3" Margin="0,0,6,0" VerticalAlignment="Center">
+              <TextBlock Text="?" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource OnceAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+            </Border>
+            <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnHelp]}"/>
+          </StackPanel>
+        </ui:Button>
+        <WrapPanel>
 
         <ui:Button Margin="0,0,6,0" Padding="12,7" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:AppSection.Replacer}">
           <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
@@ -89,34 +100,69 @@
           <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[NavAbout]}"/>
         </ui:Button>
       </WrapPanel>
+      </DockPanel>
     </Border>
     <Grid Grid.Row="2" Margin="16,12">
       <Grid Visibility="{Binding IsReplacerActive, Converter={StaticResource BoolToVisibility}}">
         <Grid DataContext="{Binding Replacer}">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-          <Border Background="{DynamicResource OnceCardBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="10" Margin="0,0,0,9">
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <WrapPanel Margin="0,0,14,0" VerticalAlignment="Center" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
-                <RadioButton GroupName="ScreenSource" Margin="0,0,13,0" IsChecked="{Binding UseDefaultScreens, Mode=OneWay}" Command="{Binding ShowDefaultScreensCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[SourceDefaultShort]}"/>
-                <RadioButton GroupName="ScreenSource" IsChecked="{Binding ShowAlbumGuide, Mode=OneWay}" Command="{Binding ShowAlbumScreensCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ScreenSourceAlbum]}"/>
-                <Border Width="1" Height="18" Background="{DynamicResource OnceCardBorderBrush}" Margin="12,0,12,0"
-                        Visibility="{Binding ShowBatchToggle, Converter={StaticResource BoolToVisibility}}"/>
-                <RadioButton GroupName="ReplaceMode" Margin="0,0,11,0" IsChecked="{Binding IsSingleMode, Mode=OneWay}" Command="{Binding SetSingleModeCommand}"
-                             Visibility="{Binding ShowBatchToggle, Converter={StaticResource BoolToVisibility}}"
-                             Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ModeSingle]}"/>
-                <RadioButton GroupName="ReplaceMode" IsChecked="{Binding IsBatchMode, Mode=OneWay}" Command="{Binding SetBatchModeCommand}"
-                             Visibility="{Binding ShowBatchToggle, Converter={StaticResource BoolToVisibility}}"
-                             Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ModeBatch]}"/>
-              </WrapPanel>
-              <ComboBox Grid.Column="1" Margin="0,0,7,0" HorizontalAlignment="Stretch" ItemsSource="{Binding Installations}" SelectedItem="{Binding SelectedInstallation}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[GameInstallationHeader]}">
-                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}" ToolTip="{Binding GameRootPath}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate>
-              </ComboBox>
-              <ui:Button Grid.Column="2" Margin="0,0,6,0" Command="{Binding RefreshSlotsCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnRefresh]}"/>
-              <ui:Button Grid.Column="3" Command="{Binding BrowseGameFolderCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
-                <StackPanel Orientation="Horizontal"><Path Data="{StaticResource OnceFolderGlyph}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource OnceAccentBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnBrowseFolder]}"/></StackPanel>
-              </ui:Button>
-            </Grid>
+          <Border Background="{DynamicResource OnceCardBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="10,9" Margin="0,0,0,8">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Border Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="3" Margin="0,0,12,0" VerticalAlignment="Center"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                  <WrapPanel>
+                    <ui:Button Padding="10,5" Margin="0,0,2,0" Command="{Binding SelectDefaultSingleModeCommand}"
+                               Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ModeDefaultSingle]}">
+                      <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                        <Setter Property="Appearance" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding IsModeDefaultSingle}" Value="True">
+                          <Setter Property="Background" Value="{DynamicResource OnceSelectedBrush}"/>
+                          <Setter Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+                        </DataTrigger></Style.Triggers>
+                      </Style></ui:Button.Style>
+                    </ui:Button>
+                    <ui:Button Padding="10,5" Margin="0,0,2,0" Command="{Binding SelectDefaultBatchModeCommand}"
+                               Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ModeDefaultBatch]}">
+                      <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                        <Setter Property="Appearance" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding IsModeDefaultBatch}" Value="True">
+                          <Setter Property="Background" Value="{DynamicResource OnceSelectedBrush}"/>
+                          <Setter Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+                        </DataTrigger></Style.Triggers>
+                      </Style></ui:Button.Style>
+                    </ui:Button>
+                    <ui:Button Padding="10,5" Command="{Binding SelectAlbumModeCommand}"
+                               Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ScreenSourceAlbum]}">
+                      <ui:Button.Style><Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                        <Setter Property="Appearance" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding IsModeAlbum}" Value="True">
+                          <Setter Property="Background" Value="{DynamicResource OnceSelectedBrush}"/>
+                          <Setter Property="BorderBrush" Value="{DynamicResource OnceAccentBrush}"/>
+                        </DataTrigger></Style.Triggers>
+                      </Style></ui:Button.Style>
+                    </ui:Button>
+                  </WrapPanel>
+                </Border>
+                <ComboBox Grid.Column="1" Margin="0,0,7,0" HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{Binding Installations}" SelectedItem="{Binding SelectedInstallation}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[GameInstallationHeader]}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}" ToolTip="{Binding GameRootPath}" TextTrimming="CharacterEllipsis"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <ui:Button Grid.Column="2" Margin="0,0,6,0" VerticalAlignment="Center" Command="{Binding RefreshSlotsCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnRefresh]}"/>
+                <ui:Button Grid.Column="3" VerticalAlignment="Center" Command="{Binding BrowseGameFolderCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                  <StackPanel Orientation="Horizontal"><Path Data="{StaticResource OnceFolderGlyph}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource OnceAccentBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnBrowseFolder]}"/></StackPanel>
+                </ui:Button>
+              </Grid>
+              <Border Margin="0,7,0,0" Padding="9,5" CornerRadius="5" Background="{DynamicResource OnceSurfaceBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1">
+                <TextBlock Text="{Binding WorkflowStepsText}" FontSize="11.5" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap"/>
+              </Border>
+            </StackPanel>
           </Border>
           <Border Grid.Row="1" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Background="{DynamicResource OnceCardBrush}">
             <Grid>
@@ -277,19 +323,34 @@
                         AllowDrop="True" DragOver="BatchDropZone_DragOver" Drop="BatchDropZone_Drop"
                         Visibility="{Binding ShowBatchPanel, Converter={StaticResource BoolToVisibility}}"
                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
-                  <DockPanel>
-                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0">
-                      <ui:Button Margin="0,0,6,0" Command="{Binding ChooseBatchImagesCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnChooseBatchImages]}"/>
-                      <ui:Button Margin="0,0,6,0" Command="{Binding ChooseBatchFolderCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnChooseBatchFolder]}"/>
-                      <ui:Button Appearance="Transparent" Command="{Binding ClearBatchImagesCommand}" IsEnabled="{Binding HasBatchSourceImages}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnClearBatchImages]}"/>
+                  <StackPanel>
+                    <DockPanel>
+                      <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0">
+                        <ui:Button Margin="0,0,6,0" Command="{Binding ChooseBatchImagesCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnChooseBatchImages]}"/>
+                        <ui:Button Margin="0,0,6,0" Command="{Binding ChooseBatchFolderCommand}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnChooseBatchFolder]}"/>
+                        <ui:Button Appearance="Transparent" Command="{Binding ClearBatchImagesCommand}" IsEnabled="{Binding HasBatchSourceImages}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnClearBatchImages]}"/>
+                      </WrapPanel>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding BatchSummaryCounts}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding BatchSummaryDetail}" FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap"
+                                   Visibility="{Binding HasBatchSummaryDetail, Converter={StaticResource BoolToVisibility}}"/>
+                      </StackPanel>
+                    </DockPanel>
+                    <WrapPanel Margin="0,7,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillModeLabel]}" FontSize="11.5" Foreground="{DynamicResource OnceMutedTextBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                      <ComboBox SelectedValue="{Binding SelectedBatchFillMode}" SelectedValuePath="Tag" FontSize="11.5" MinWidth="220" Margin="0,0,6,0"
+                                AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillModeLabel]}">
+                        <ComboBoxItem Tag="{x:Static models:BatchFillMode.FirstN}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillFirstN]}"/>
+                        <ComboBoxItem Tag="{x:Static models:BatchFillMode.RepeatRoundRobin}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillRoundRobin]}"/>
+                        <ComboBoxItem Tag="{x:Static models:BatchFillMode.RepeatRandomBalanced}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchFillRandom]}"/>
+                      </ComboBox>
+                      <ui:Button Padding="8,4" FontSize="11.5" Margin="0,0,8,0" Appearance="Secondary"
+                                 Visibility="{Binding ShowBatchShuffleButton, Converter={StaticResource BoolToVisibility}}"
+                                 Command="{Binding ShuffleBatchPairsCommand}"
+                                 Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnShuffleBatch]}"/>
+                      <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchDropHint]}" FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                     </WrapPanel>
-                    <StackPanel VerticalAlignment="Center">
-                      <TextBlock Text="{Binding BatchSummaryCounts}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                      <TextBlock Text="{Binding BatchSummaryDetail}" FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap"
-                                 Visibility="{Binding HasBatchSummaryDetail, Converter={StaticResource BoolToVisibility}}"/>
-                      <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BatchDropHint]}" FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap"/>
-                    </StackPanel>
-                  </DockPanel>
+                  </StackPanel>
                 </Border>
                 <Grid Grid.Row="1" Visibility="{Binding ShowBatchPanel, Converter={StaticResource BoolToVisibility}}"
                       AllowDrop="True" DragOver="BatchDropZone_DragOver" Drop="BatchDropZone_Drop">
@@ -407,7 +468,7 @@
               </WrapPanel>
               <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"
                          Visibility="{Binding ShowBatchPanel, Converter={StaticResource BoolToVisibility}}">
-                <ui:Button Command="{Binding ChooseBatchImagesCommand}" Margin="0,0,7,0" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnChooseBatchImages]}"/>
+                <ui:Button Command="{Binding SaveBatchToCollectionCommand}" Margin="0,0,7,0" IsEnabled="{Binding CanSaveBatchToCollection}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnSaveToCollection]}"/>
                 <ui:Button Command="{Binding ApplyBatchReplacementCommand}" Appearance="Primary" IsEnabled="{Binding CanApplyBatch}" Content="{Binding BatchApplyButtonText}"/>
               </WrapPanel>
               <Grid VerticalAlignment="Center">

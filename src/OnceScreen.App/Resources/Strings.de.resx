@@ -472,5 +472,40 @@
   <data name="PackNoModified" xml:space="preserve"><value>Keine geänderten Standard-Ladebilder in der aktiven Installation gefunden.</value></data>
   <data name="PackAddModifiedConfirm" xml:space="preserve"><value>{0} geänderte Standard-Ladebild(er) aus dem Spiel in die Sammlung „{1}“ übernehmen? Spieldateien und Sicherungen bleiben unverändert.</value></data>
   <data name="PackAddedModified" xml:space="preserve"><value>{0} geänderte(s) Bild(er) in die Sammlung übernommen. Sie können nun exportiert oder nach Spielupdates erneut angewendet werden.</value></data>
+  <data name="ModeDefaultSingle" xml:space="preserve"><value>Standard (Einzeln)</value></data>
+  <data name="ModeDefaultBatch" xml:space="preserve"><value>Stapel (Standard)</value></data>
+  <data name="StepsDefaultSingle" xml:space="preserve"><value>1. Links ein Bild wählen  →  2. Bild auswählen/ziehen und zuschneiden  →  3. Sichern &amp; Ersetzen (Spiel vorher schließen)</value></data>
+  <data name="StepsDefaultBatch" xml:space="preserve"><value>1. Links Bilder markieren  →  2. Dateien/Ordner und Füllmodus wählen  →  3. Anwenden oder als Sammlung speichern</value></data>
+  <data name="StepsAlbum" xml:space="preserve"><value>1. Foto im Spiel aufnehmen (Tab → Kamera)  →  2. Mit Sanduhr markieren (N)  →  3. Hier bei geschlossenem Spiel ersetzen</value></data>
+  <data name="BatchFillModeLabel" xml:space="preserve"><value>Bei weniger Bildern als Ladebildern</value></data>
+  <data name="BatchFillFirstN" xml:space="preserve"><value>Nur erste N (Rest unverändert)</value></data>
+  <data name="BatchFillRoundRobin" xml:space="preserve"><value>Der Reihe nach wiederholen (1, 2, 3…)</value></data>
+  <data name="BatchFillRandom" xml:space="preserve"><value>Zufällig gleichmäßig wiederholen</value></data>
+  <data name="BatchRepeatRoundRobinNote" xml:space="preserve"><value>Alle {0} markierten Ladebilder werden der Reihe nach mit {1} Bild(ern) gefüllt, damit nur deine Bilder erscheinen.</value></data>
+  <data name="BatchRepeatRandomNote" xml:space="preserve"><value>Alle {0} markierten Ladebilder werden zufällig und gleichmäßig mit {1} Bild(ern) gefüllt.</value></data>
+  <data name="BtnShuffleBatch" xml:space="preserve"><value>Mischen</value></data>
+  <data name="BtnSaveToCollection" xml:space="preserve"><value>In Sammlung speichern</value></data>
+  <data name="SaveBatchCollectionTitle" xml:space="preserve"><value>Stapel in Sammlung speichern</value></data>
+  <data name="SaveBatchCollectionHint" xml:space="preserve"><value>Alle {0} zugeordneten Ladebilder als Sammlung speichern, ohne das Spiel zu ändern.</value></data>
+  <data name="SaveBatchCollectionNew" xml:space="preserve"><value>Neue Sammlung erstellen</value></data>
+  <data name="SaveBatchCollectionExisting" xml:space="preserve"><value>Vorhandene Sammlung aktualisieren</value></data>
+  <data name="SaveBatchCollectionDefaultName" xml:space="preserve"><value>Stapel {0}</value></data>
+  <data name="SaveBatchCollectionSuccess" xml:space="preserve"><value>{0} Bild(er) in Sammlung „{1}“ gespeichert.</value></data>
+  <data name="PackNoSources" xml:space="preserve"><value>Keine unterstützten Bilder (PNG, JPG, WebP, BMP) gefunden.</value></data>
+  <data name="PackAddedCount" xml:space="preserve"><value>{0} Bild(er) in der Sammlung gespeichert. Vorschau vor dem Anwenden prüfen.</value></data>
+  <data name="BtnHelp" xml:space="preserve"><value>Hilfe</value></data>
+  <data name="HelpDialogTitle" xml:space="preserve"><value>So funktioniert OnceScreen</value></data>
+  <data name="HelpDialogHeading" xml:space="preserve"><value>Kurzanleitung</value></data>
+  <data name="HelpDialogIntro" xml:space="preserve"><value>Schließe Once Human vor dem Ersetzen oder Wiederherstellen. Alle Originale werden automatisch gesichert.</value></data>
+  <data name="HelpModeSingleTitle" xml:space="preserve"><value>Standard (Einzeln)</value></data>
+  <data name="HelpModeSingleBody" xml:space="preserve"><value>Ersetze ein Standard-Ladebild aus gaia/images. Mit Vorher/Nachher-Vergleich, Zuschnitt per Ziehen/Zoomen und Vollbildvorschau.</value></data>
+  <data name="HelpModeBatchTitle" xml:space="preserve"><value>Stapel (Standard)</value></data>
+  <data name="HelpModeBatchBody" xml:space="preserve"><value>Markiere bis zu alle Standardbilder und wähle mehrere Dateien oder einen Ordner. Bei weniger Bildern als Ladebildern (z. B. 5 für 25) wähle „Der Reihe nach wiederholen“ oder „Zufällig gleichmäßig wiederholen“, damit nur deine Bilder angezeigt werden. Mit „In Sammlung speichern“ kannst du das Set sichern.</value></data>
+  <data name="HelpModeAlbumTitle" xml:space="preserve"><value>Spielalbum</value></data>
+  <data name="HelpModeAlbumBody" xml:space="preserve"><value>Foto in Once Human aufnehmen (Tab → Kamera → Im Album speichern), Album öffnen (N) und mit dem Karten-/Sanduhr-Symbol markieren. Spiel schließen und hier ersetzen. Bei Bedarf im Spiel in die Cloud hochladen.</value></data>
+  <data name="HelpCollectionsTitle" xml:space="preserve"><value>Sammlungen (.oncescreen)</value></data>
+  <data name="HelpCollectionsBody" xml:space="preserve"><value>Speichere wiederverwendbare Sets, teile sie als .oncescreen-Datei und wende sie nach Updates schnell wieder an. Mit „Geänderte aus dem Spiel übernehmen“ holst du bereits ersetzte Bilder direkt in eine Sammlung.</value></data>
+  <data name="HelpSafetyTitle" xml:space="preserve"><value>Sicherheit &amp; Backups</value></data>
+  <data name="HelpSafetyBody" xml:space="preserve"><value>OnceScreen ändert nur lokale PNG-Cache-Dateien — niemals Programmdateien, Anti-Cheat oder Spielarchive. Bei Fehlern oder Abbruch wird automatisch zurückgesetzt. Über Backups lassen sich Originale jederzeit wiederherstellen.</value></data>
 </root>
 

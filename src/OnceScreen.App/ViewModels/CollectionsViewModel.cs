@@ -141,6 +141,7 @@ public sealed partial class CollectionsViewModel(
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private string _packName = "";
+    [ObservableProperty] private BatchFillMode _selectedFillMode = BatchFillMode.FirstN;
     [ObservableProperty] private CollectionManifest? _selectedPack;
     [ObservableProperty] private CollectionCandidate? _selectedCandidate;
     [ObservableProperty] private CollectionEntryRow? _selectedEntry;
@@ -476,26 +477,35 @@ public sealed partial class CollectionsViewModel(
         var dialog = new OpenFileDialog { Filter = "PNG, JPG, WebP, BMP|*.png;*.jpg;*.jpeg;*.webp;*.bmp",
             Multiselect = true, CheckFileExists = true };
         if (dialog.ShowDialog() != true) return;
-        var sources = dialog.FileNames.OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
-        if (sources.Length != 1 && sources.Length != chosen.Count) { Status = Loc["PackImageCount"]; return; }
+        var sources = BatchDiskMatcher.CollectImages(dialog.FileNames);
+        if (sources.Count == 0) { Status = Loc["PackNoSources"]; return; }
+        var effectiveMode = sources.Count == 1 ? BatchFillMode.RepeatRoundRobin : SelectedFillMode;
+        var paired = BatchDiskMatcher.PairItems(chosen, sources, effectiveMode);
         var prepared = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        var cache = new Dictionary<(string Path, bool Alpha), byte[]>();
         long total = 0;
-        for (int i = 0; i < chosen.Count; i++)
+        for (int i = 0; i < paired.Count; i++)
         {
-            Status = Loc.Format("PackPreparing", i + 1, chosen.Count);
-            var candidate = chosen[i];
-            var fit = replacer.SelectedFitMode;
-            var options = new ImageOptimizationOptions(ResolutionPreset.FullHd16x9, fit, false,
-                PreserveAlpha: DefaultScreenFiles.HasAlphaChannel(candidate.CurrentPath));
-            var output = await optimizer.OptimizeAsync(sources[sources.Length == 1 ? 0 : i], options);
-            total += output.PngBytes.LongLength;
+            Status = Loc.Format("PackPreparing", i + 1, paired.Count);
+            var (candidate, sourcePath) = paired[i];
+            var alpha = DefaultScreenFiles.HasAlphaChannel(candidate.CurrentPath);
+            var key = (sourcePath, alpha);
+            if (!cache.TryGetValue(key, out var png))
+            {
+                var fit = replacer.SelectedFitMode;
+                var options = new ImageOptimizationOptions(ResolutionPreset.FullHd16x9, fit, false,
+                    PreserveAlpha: alpha);
+                png = (await optimizer.OptimizeAsync(sourcePath, options)).PngBytes;
+                cache[key] = png;
+            }
+            total += png.LongLength;
             if (total > CollectionService.MaxTotalImageBytes) throw new InvalidDataException(Loc["PackTooMany"]);
-            prepared.Add(candidate.Name, output.PngBytes);
+            prepared.Add(candidate.Name, png);
         }
         await store.UpsertManyAsync(pack.Id, prepared);
         await ReloadAsync(pack.Id);
         Candidates.SetAll(false);
-        Status = Loc["PackAdded"];
+        Status = Loc.Format("PackAddedCount", prepared.Count);
     });
 
     [RelayCommand]

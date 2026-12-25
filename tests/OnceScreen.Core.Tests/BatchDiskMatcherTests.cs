@@ -78,6 +78,70 @@ public sealed class BatchDiskMatcherTests : IDisposable
     }
 
     [Fact]
+    public void Pair_RoundRobin_FillsAllTargetsCyclically()
+    {
+        var targets = Enumerable.Range(1, 25)
+            .Select(i => new PhotoSlot($"slot{i}", Path.Combine(Images, $"{100000000000 + i}.png"), [], DateTime.UtcNow, 10))
+            .ToList();
+        var sources = Enumerable.Range(1, 5)
+            .Select(i => Path.Combine(_root, $"disk_{i}.png"))
+            .ToList();
+
+        var pairs = BatchDiskMatcher.Pair(targets, sources, BatchFillMode.RepeatRoundRobin);
+        Assert.Equal(25, pairs.Count);
+        for (var i = 0; i < 25; i++)
+        {
+            Assert.Equal(targets[i].DisplayName, pairs[i].TargetSlot.DisplayName);
+            Assert.Equal(sources[i % 5], pairs[i].SourceImagePath);
+        }
+    }
+
+    [Theory]
+    [InlineData(25, 5, 5, 5)]
+    [InlineData(23, 5, 4, 5)]
+    [InlineData(7, 3, 2, 3)]
+    public void Pair_RandomBalanced_DistributesSourcesEvenlyAndRespectsSeed(
+        int targetCount, int sourceCount, int expectedMin, int expectedMax)
+    {
+        var targets = Enumerable.Range(1, targetCount)
+            .Select(i => new PhotoSlot($"slot{i}", Path.Combine(Images, $"{100000000000 + i}.png"), [], DateTime.UtcNow, 10))
+            .ToList();
+        var sources = Enumerable.Range(1, sourceCount)
+            .Select(i => Path.Combine(_root, $"disk_{i}.png"))
+            .ToList();
+
+        var runA = BatchDiskMatcher.Pair(targets, sources, BatchFillMode.RepeatRandomBalanced, randomSeed: 42);
+        var runB = BatchDiskMatcher.Pair(targets, sources, BatchFillMode.RepeatRandomBalanced, randomSeed: 42);
+        var runC = BatchDiskMatcher.Pair(targets, sources, BatchFillMode.RepeatRandomBalanced, randomSeed: 99);
+
+        Assert.Equal(targetCount, runA.Count);
+        Assert.Equal(runA, runB);
+        Assert.NotEqual(runA.Select(p => p.SourceImagePath), runC.Select(p => p.SourceImagePath));
+
+        var counts = runA.GroupBy(p => p.SourceImagePath).Select(g => g.Count()).ToList();
+        Assert.Equal(sourceCount, counts.Count);
+        Assert.All(counts, c => Assert.InRange(c, expectedMin, expectedMax));
+    }
+
+    [Fact]
+    public void Pair_RepeatModes_WhenMoreSourcesThanTargets_UseFirstN()
+    {
+        var targets = Enumerable.Range(1, 3)
+            .Select(i => new PhotoSlot($"slot{i}", Path.Combine(Images, $"{100000000000 + i}.png"), [], DateTime.UtcNow, 10))
+            .ToList();
+        var sources = Enumerable.Range(1, 10)
+            .Select(i => Path.Combine(_root, $"disk_{i}.png"))
+            .ToList();
+
+        foreach (var mode in new[] { BatchFillMode.FirstN, BatchFillMode.RepeatRoundRobin, BatchFillMode.RepeatRandomBalanced })
+        {
+            var pairs = BatchDiskMatcher.Pair(targets, sources, mode, randomSeed: 7);
+            Assert.Equal(3, pairs.Count);
+            Assert.Equal(sources.Take(3), pairs.Select(p => p.SourceImagePath));
+        }
+    }
+
+    [Fact]
     public void CompareNaturalNames_OrdersNumericRunsAndLeadingZerosDeterministically()
     {
         var input = new[] { "img10.png", "img2.png", "img02.png", "img1.png", "IMG20.png" };

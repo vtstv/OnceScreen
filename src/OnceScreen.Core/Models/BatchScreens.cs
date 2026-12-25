@@ -5,6 +5,14 @@
 
 namespace OnceScreen.Core.Models;
 
+/// <summary>Strategy for pairing source disk images with checked target loading screens.</summary>
+public enum BatchFillMode
+{
+    FirstN,
+    RepeatRoundRobin,
+    RepeatRandomBalanced
+}
+
 /// <summary>A selected default-screen name and either a source image or a verified, prepared collection PNG.</summary>
 public sealed record BatchScreenItem(string FileName, string SourceImagePath, string? ExpectedSha256 = null);
 

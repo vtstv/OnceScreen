@@ -28,13 +28,22 @@ public sealed partial class ReplacerViewModel
     private readonly List<string> _batchSourcePaths = [];
     private readonly HashSet<string> _batchCheckedIds = new(StringComparer.OrdinalIgnoreCase);
     private bool _suppressBatchUpdates;
+    private int _batchShuffleSeed = Random.Shared.Next();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSingleMode))]
     [NotifyPropertyChangedFor(nameof(ShowBatchPanel))]
     [NotifyPropertyChangedFor(nameof(ShowSinglePanel))]
+    [NotifyPropertyChangedFor(nameof(IsModeDefaultSingle))]
+    [NotifyPropertyChangedFor(nameof(IsModeDefaultBatch))]
+    [NotifyPropertyChangedFor(nameof(IsModeAlbum))]
+    [NotifyPropertyChangedFor(nameof(WorkflowStepsText))]
     [NotifyPropertyChangedFor(nameof(CanApplyBatch))]
+    [NotifyPropertyChangedFor(nameof(CanSaveBatchToCollection))]
     private bool _isBatchMode;
+
+    [ObservableProperty]
+    private BatchFillMode _selectedBatchFillMode = BatchFillMode.FirstN;
 
     [ObservableProperty]
     private BatchDiskPairItem? _selectedBatchPair;
@@ -54,6 +63,10 @@ public sealed partial class ReplacerViewModel
     public bool CanSelectAllBatchTargets => PhotoSlots.Count > 0 && BatchCheckedCount < PhotoSlots.Count;
     public bool CanClearBatchTargets => BatchCheckedCount > 0;
     public bool CanApplyBatch => !IsBusy && UseDefaultScreens && IsBatchMode && ActiveFolder is not null && BatchPairs.Count > 0;
+    public bool CanSaveBatchToCollection => CanApplyBatch;
+    public bool ShowBatchShuffleButton =>
+        UseDefaultScreens && IsBatchMode && SelectedBatchFillMode == BatchFillMode.RepeatRandomBalanced
+        && BatchCheckedCount > BatchSourceCount && BatchSourceCount > 0;
 
     public string BatchTargetSelectionSummary =>
         LocalizationService.Instance.Format("PackSelectionCount", BatchCheckedCount, PhotoSlots.Count);
@@ -78,7 +91,12 @@ public sealed partial class ReplacerViewModel
 
             if (BatchCheckedCount > BatchSourceCount)
             {
-                return loc.Format("BatchPartialNote", BatchSourceCount, BatchCheckedCount - BatchSourceCount);
+                return SelectedBatchFillMode switch
+                {
+                    BatchFillMode.RepeatRoundRobin => loc.Format("BatchRepeatRoundRobinNote", BatchCheckedCount, BatchSourceCount),
+                    BatchFillMode.RepeatRandomBalanced => loc.Format("BatchRepeatRandomNote", BatchCheckedCount, BatchSourceCount),
+                    _ => loc.Format("BatchPartialNote", BatchSourceCount, BatchCheckedCount - BatchSourceCount)
+                };
             }
 
             if (BatchSourceCount > BatchCheckedCount)
@@ -115,6 +133,122 @@ public sealed partial class ReplacerViewModel
     {
         RebuildBatchPairs();
         NotifyCropOptionsChanged();
+    }
+
+    partial void OnSelectedBatchFillModeChanged(BatchFillMode value)
+    {
+        if (value == BatchFillMode.RepeatRandomBalanced)
+        {
+            _batchShuffleSeed = Random.Shared.Next();
+        }
+
+        RebuildBatchPairs();
+    }
+
+    [RelayCommand]
+    private void ShuffleBatchPairs()
+    {
+        _batchShuffleSeed = Random.Shared.Next();
+        RebuildBatchPairs();
+    }
+
+    [RelayCommand]
+    private async Task SaveBatchToCollectionAsync(CancellationToken cancellationToken = default)
+    {
+        var loc = LocalizationService.Instance;
+        if (!CanSaveBatchToCollection)
+        {
+            return;
+        }
+
+        var pairs = BatchPairs.ToList();
+        if (pairs.Count > CollectionService.MaxScreens)
+        {
+            ShowStatus(loc["PackTooMany"], isError: true);
+            return;
+        }
+
+        IReadOnlyList<CollectionManifest> existing;
+        try
+        {
+            existing = await _collectionService.ListAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            ShowStatus(loc.Format("PackError", ex.Message), isError: true);
+            AppDialog.ShowError(loc["DialogErrorTitle"], loc.Format("PackError", ex.Message));
+            return;
+        }
+
+        var dialog = new CollectionSaveDialog(existing, pairs.Count);
+        if (dialog.ShowDialog() != true || dialog.Result is not { } target)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var prepared = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+            var cache = new Dictionary<(string Path, bool Alpha), byte[]>();
+            var (w, h) = GetPhysicalPrimaryScreenSize();
+            long totalBytes = 0;
+
+            for (var i = 0; i < pairs.Count; i++)
+            {
+                ShowStatus(loc.Format("PackPreparing", i + 1, pairs.Count), isError: false);
+                var pair = pairs[i];
+                var alpha = DefaultScreenFiles.HasAlphaChannel(pair.TargetPath);
+                var key = (pair.SourcePath, alpha);
+                if (!cache.TryGetValue(key, out var png))
+                {
+                    var options = new ImageOptimizationOptions(
+                        ResolutionPreset.FullHd16x9,
+                        SelectedFitMode,
+                        EnableQuantization: false,
+                        MonitorWidth: w,
+                        MonitorHeight: h,
+                        PreserveAlpha: alpha);
+                    png = (await _optimizer.OptimizeAsync(pair.SourcePath, options, cancellationToken)).PngBytes;
+                    cache[key] = png;
+                }
+
+                totalBytes += png.LongLength;
+                if (totalBytes > CollectionService.MaxTotalImageBytes)
+                {
+                    throw new InvalidDataException(loc["PackTooMany"]);
+                }
+
+                prepared[pair.TargetName] = png;
+            }
+
+            CollectionManifest pack;
+            if (target.ExistingPackId is { } packId)
+            {
+                pack = await _collectionService.UpsertManyAsync(packId, prepared, cancellationToken);
+            }
+            else
+            {
+                var created = await _collectionService.CreateAsync(target.NewPackName!, cancellationToken);
+                pack = await _collectionService.UpsertManyAsync(created.Id, prepared, cancellationToken);
+            }
+
+            ShowStatus(loc.Format("SaveBatchCollectionSuccess", prepared.Count, pack.Name), isError: false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            ShowStatus(loc["PackCancelled"], isError: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
+        {
+            var err = loc.Format("PackError", ex.Message);
+            ShowStatus(err, isError: true);
+            AppDialog.ShowError(loc["DialogErrorTitle"], err);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
@@ -351,7 +485,7 @@ public sealed partial class ReplacerViewModel
     {
         var previousTarget = SelectedBatchPair?.TargetName;
         var checkedSlots = PhotoSlots.Where(r => r.IsBatchChecked).Select(r => r.Slot).ToList();
-        var paired = BatchDiskMatcher.PairFirstN(checkedSlots, _batchSourcePaths);
+        var paired = BatchDiskMatcher.Pair(checkedSlots, _batchSourcePaths, SelectedBatchFillMode, _batchShuffleSeed);
 
         BatchPairs.Clear();
         for (var i = 0; i < paired.Count; i++)
@@ -377,6 +511,8 @@ public sealed partial class ReplacerViewModel
         OnPropertyChanged(nameof(CanSelectAllBatchTargets));
         OnPropertyChanged(nameof(CanClearBatchTargets));
         OnPropertyChanged(nameof(CanApplyBatch));
+        OnPropertyChanged(nameof(CanSaveBatchToCollection));
+        OnPropertyChanged(nameof(ShowBatchShuffleButton));
         OnPropertyChanged(nameof(BatchTargetSelectionSummary));
         OnPropertyChanged(nameof(BatchSummaryCounts));
         OnPropertyChanged(nameof(BatchSummaryDetail));

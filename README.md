@@ -29,7 +29,13 @@ Default screens are selected from the game's local image cache. The cache also c
 
 ### Batch replacement from disk
 
-In **Default screens**, switch to **Batch** to replace multiple loading screens directly from disk without creating a collection. Check the target screens (or click **Select all**), choose multiple images, pick a folder, or drag and drop them into the window. Files are paired 1:1 by natural filename order—when fewer images are selected than checked screens, only the first *N* screens are replaced. All originals are backed up before replacement, and the game must be closed.
+Switch to **Batch (Default)** to replace multiple loading screens directly from disk without creating a collection first. Check the target screens (or click **Select all**), choose multiple images, pick a folder, or drag and drop them into the window. Files are paired by natural filename order. When you have fewer images than checked screens (for example, 5 images for 25 screens), choose:
+
+- **First N only** — replaces only the first *N* screens and leaves the rest untouched.
+- **Repeat in order** — cycles through your images (`1, 2, 3, 1, 2…`) so only your images appear.
+- **Repeat randomly (balanced)** — fills every checked screen evenly and randomly (with a **Shuffle** button).
+
+Click **Save to collection** to keep the prepared batch as a reusable collection, or click **Help** in the top bar for a quick overview of all modes. All originals are backed up before replacement, and the game must be closed.
 
 ### Album mode
 

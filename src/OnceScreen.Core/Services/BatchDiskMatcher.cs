@@ -74,24 +74,102 @@ public static class BatchDiskMatcher
 
     public static IReadOnlyList<BatchDiskPair> PairFirstN(
         IReadOnlyList<PhotoSlot> targetSlots,
-        IReadOnlyList<string> sourceImagePaths)
+        IReadOnlyList<string> sourceImagePaths) =>
+        Pair(targetSlots, sourceImagePaths, BatchFillMode.FirstN);
+
+    public static IReadOnlyList<BatchDiskPair> Pair(
+        IReadOnlyList<PhotoSlot> targetSlots,
+        IReadOnlyList<string> sourceImagePaths,
+        BatchFillMode fillMode,
+        int? randomSeed = null)
     {
         ArgumentNullException.ThrowIfNull(targetSlots);
         ArgumentNullException.ThrowIfNull(sourceImagePaths);
 
-        var count = Math.Min(targetSlots.Count, sourceImagePaths.Count);
-        if (count == 0)
+        var paired = PairItems(targetSlots, sourceImagePaths, fillMode, randomSeed);
+        var result = new List<BatchDiskPair>(paired.Count);
+        foreach (var (target, source) in paired)
+        {
+            result.Add(new BatchDiskPair(target, source));
+        }
+
+        return result;
+    }
+
+    public static IReadOnlyList<(TTarget Target, string SourceImagePath)> PairItems<TTarget>(
+        IReadOnlyList<TTarget> targets,
+        IReadOnlyList<string> sourceImagePaths,
+        BatchFillMode fillMode,
+        int? randomSeed = null)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        ArgumentNullException.ThrowIfNull(sourceImagePaths);
+
+        if (targets.Count == 0 || sourceImagePaths.Count == 0)
         {
             return [];
         }
 
-        var pairs = new List<BatchDiskPair>(count);
-        for (var i = 0; i < count; i++)
+        if (fillMode == BatchFillMode.FirstN || sourceImagePaths.Count >= targets.Count)
         {
-            pairs.Add(new BatchDiskPair(targetSlots[i], sourceImagePaths[i]));
+            var count = Math.Min(targets.Count, sourceImagePaths.Count);
+            var direct = new List<(TTarget, string)>(count);
+            for (var i = 0; i < count; i++)
+            {
+                direct.Add((targets[i], sourceImagePaths[i]));
+            }
+
+            return direct;
         }
 
-        return pairs;
+        var result = new List<(TTarget, string)>(targets.Count);
+        if (fillMode == BatchFillMode.RepeatRoundRobin)
+        {
+            for (var i = 0; i < targets.Count; i++)
+            {
+                result.Add((targets[i], sourceImagePaths[i % sourceImagePaths.Count]));
+            }
+
+            return result;
+        }
+
+        // RepeatRandomBalanced: distribute each source image evenly (counts differ by at most 1)
+        // and shuffle the full pool with Fisher-Yates.
+        var rng = randomSeed.HasValue ? new Random(randomSeed.Value) : Random.Shared;
+        var sourceOrder = sourceImagePaths.ToList();
+        Shuffle(sourceOrder, rng);
+
+        var pool = new List<string>(targets.Count);
+        var fullRounds = targets.Count / sourceOrder.Count;
+        var remainder = targets.Count % sourceOrder.Count;
+
+        for (var round = 0; round < fullRounds; round++)
+        {
+            pool.AddRange(sourceOrder);
+        }
+
+        for (var i = 0; i < remainder; i++)
+        {
+            pool.Add(sourceOrder[i]);
+        }
+
+        Shuffle(pool, rng);
+
+        for (var i = 0; i < targets.Count; i++)
+        {
+            result.Add((targets[i], pool[i]));
+        }
+
+        return result;
+    }
+
+    private static void Shuffle<T>(List<T> items, Random rng)
+    {
+        for (var i = items.Count - 1; i > 0; i--)
+        {
+            var j = rng.Next(i + 1);
+            (items[i], items[j]) = (items[j], items[i]);
+        }
     }
 
     public static int CompareNaturalNames(string? left, string? right)
