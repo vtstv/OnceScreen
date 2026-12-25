@@ -1,6 +1,11 @@
 # Copyright (c) 2026 Murr. Licensed under MIT.
 [CmdletBinding()]
-param([string]$Version = "", [switch]$SkipTests)
+param(
+    [string]$Version = "",
+    [int]$KeepCount = 3,
+    [switch]$SkipTests,
+    [switch]$SkipGitHubPrune
+)
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -124,4 +129,43 @@ $checksums = @($zips | ForEach-Object { "$((Get-FileHash -LiteralPath $_.FullNam
 Move-Item -LiteralPath $staging -Destination $out
 Get-ChildItem -LiteralPath $out -Filter '*.zip' -File | Select-Object Name, @{n='MiB';e={[math]::Round($_.Length/1MB,2)}}
 Write-Host "Release prepared: $out"
+
+if ($KeepCount -lt 1) { throw 'KeepCount must be at least 1.' }
+
+# Keep only the latest $KeepCount local release folders sorted by semantic version.
+$localReleases = @(Get-ChildItem -LiteralPath $release -Directory |
+    Where-Object { $_.Name -match '^v(\d+\.\d+\.\d+)$' } |
+    Sort-Object { [version]($_.Name.Substring(1)) } -Descending)
+if ($localReleases.Count -gt $KeepCount) {
+    foreach ($oldDir in $localReleases | Select-Object -Skip $KeepCount) {
+        Remove-Item -LiteralPath $oldDir.FullName -Recurse -Force
+        Write-Host "Pruned old local release: $($oldDir.Name)"
+    }
+}
+
+# Keep only the latest $KeepCount GitHub releases and remove older tags.
+if (-not $SkipGitHubPrune -and (Get-Command gh -ErrorAction SilentlyContinue)) {
+    try {
+        $rawReleases = & gh release list --limit 100 --json tagName 2>$null
+        if ($LASTEXITCODE -eq 0 -and $rawReleases) {
+            $ghTags = @($rawReleases | ConvertFrom-Json |
+                Where-Object { $_.tagName -match '^v(\d+\.\d+\.\d+)$' } |
+                Sort-Object { [version]($_.tagName.Substring(1)) } -Descending)
+            if ($ghTags.Count -gt $KeepCount) {
+                foreach ($oldTag in $ghTags | Select-Object -Skip $KeepCount) {
+                    & gh release delete $oldTag.tagName --yes --cleanup-tag
+                    if ($LASTEXITCODE -eq 0) {
+                        Write-Host "Pruned old GitHub release: $($oldTag.tagName)"
+                    }
+                    else {
+                        Write-Warning "Failed to delete old GitHub release: $($oldTag.tagName)"
+                    }
+                }
+            }
+        }
+    }
+    catch {
+        Write-Warning "GitHub release pruning skipped: $($_.Exception.Message)"
+    }
+}
 

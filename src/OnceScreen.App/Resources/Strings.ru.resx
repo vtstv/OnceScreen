@@ -507,5 +507,10 @@
   <data name="HelpCollectionsBody" xml:space="preserve"><value>Храните готовые наборы заставок, делитесь ими одним файлом .oncescreen и быстро возвращайте после обновлений игры. Кнопка «Забрать изменённые из игры» автоматически сохранит уже заменённые экраны в выбранную коллекцию.</value></data>
   <data name="HelpSafetyTitle" xml:space="preserve"><value>Безопасность и бэкапы</value></data>
   <data name="HelpSafetyBody" xml:space="preserve"><value>OnceScreen меняет только локальные PNG-файлы кэша — никогда не трогает исполняемые файлы, античит или архивы игры. При любой ошибке или отмене изменения откатываются автоматически. Во вкладке «Бэкапы» можно вернуть оригиналы в любой момент.</value></data>
+  <data name="StatusSettingsAutoSaved" xml:space="preserve"><value>Настройки сохранены автоматически.</value></data>
+  <data name="SettingsAutoSaveHint" xml:space="preserve"><value>Настройки применяются и сохраняются автоматически при каждом изменении.</value></data>
+  <data name="ProgressPreparingEta" xml:space="preserve"><value>Обработка {0} из {1}… (осталось ~{2})</value></data>
+  <data name="PackAddSelectedScreen" xml:space="preserve"><value>Добавить выбранное в набор</value></data>
+  <data name="PackAddSelectedScreenHint" xml:space="preserve"><value>Скопировать отмеченные заставки (или выделенный экран) прямо из папки игры в выбранную коллекцию.</value></data>
 </root>
 

@@ -3,6 +3,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root.
 // -----------------------------------------------------------------------------
 
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -15,6 +16,10 @@ namespace OnceScreen.App.Controls;
 /// <summary>Lets preview images and dedicated buttons open the same full-screen viewer.</summary>
 public static class ImageViewerBehavior
 {
+    // Track genuine mouse-down origins so a trailing MouseLeftButtonUp after closing
+    // OpenFileDialog by double-clicking never pops open the full-screen viewer.
+    private static readonly ConditionalWeakTable<Image, DownState> PendingClicks = new();
+    private sealed class DownState { public bool IsDown; }
     public static readonly DependencyProperty EnabledProperty = DependencyProperty.RegisterAttached(
         "Enabled", typeof(bool), typeof(ImageViewerBehavior), new PropertyMetadata(false, OnEnabledChanged));
     public static readonly DependencyProperty FilePathProperty = DependencyProperty.RegisterAttached(
@@ -49,7 +54,9 @@ public static class ImageViewerBehavior
             {
                 element.Focusable = true;
                 element.Cursor = Cursors.Hand;
+                element.MouseLeftButtonDown += OnImageMouseDown;
                 element.MouseLeftButtonUp += OnImageClick;
+                element.MouseLeave += OnImageMouseLeave;
                 element.KeyDown += OnImageKeyDown;
             }
         }
@@ -59,7 +66,9 @@ public static class ImageViewerBehavior
                 button.Click -= OnButtonClick;
             else if (element is Image)
             {
+                element.MouseLeftButtonDown -= OnImageMouseDown;
                 element.MouseLeftButtonUp -= OnImageClick;
+                element.MouseLeave -= OnImageMouseLeave;
                 element.KeyDown -= OnImageKeyDown;
                 element.ClearValue(UIElement.FocusableProperty);
                 element.ClearValue(FrameworkElement.CursorProperty);
@@ -76,9 +85,23 @@ public static class ImageViewerBehavior
     private static void UpdateButton(ButtonBase button) =>
         button.SetCurrentValue(UIElement.IsEnabledProperty, GetPreviewSource(button) is not null);
 
+    private static void OnImageMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is Image image)
+            PendingClicks.GetOrCreateValue(image).IsDown = true;
+    }
+
+    private static void OnImageMouseLeave(object sender, MouseEventArgs e)
+    {
+        if (sender is Image image && PendingClicks.TryGetValue(image, out var state))
+            state.IsDown = false;
+    }
+
     private static void OnImageClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is not Image { Source: BitmapSource source } image) return;
+        if (!PendingClicks.TryGetValue(image, out var state) || !state.IsDown) return;
+        state.IsDown = false;
         e.Handled = true;
         Open(image, source, GetFilePath(image));
     }

@@ -5,6 +5,7 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -44,6 +45,28 @@ public sealed partial class ReplacerViewModel
 
     [ObservableProperty]
     private BatchFillMode _selectedBatchFillMode = BatchFillMode.FirstN;
+
+    [ObservableProperty]
+    private bool _isProgressVisible;
+
+    [ObservableProperty]
+    private double _progressValue;
+
+    [ObservableProperty]
+    private double _progressMaximum = 100;
+
+    private void StartProgress(int total)
+    {
+        ProgressMaximum = Math.Max(1, total);
+        ProgressValue = 0;
+        IsProgressVisible = true;
+    }
+
+    private void FinishProgress()
+    {
+        IsProgressVisible = false;
+        ProgressValue = 0;
+    }
 
     [ObservableProperty]
     private BatchDiskPairItem? _selectedBatchPair;
@@ -187,6 +210,8 @@ public sealed partial class ReplacerViewModel
         }
 
         IsBusy = true;
+        StartProgress(pairs.Count);
+        var startedAt = Stopwatch.GetTimestamp();
         try
         {
             var prepared = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
@@ -196,7 +221,7 @@ public sealed partial class ReplacerViewModel
 
             for (var i = 0; i < pairs.Count; i++)
             {
-                ShowStatus(loc.Format("PackPreparing", i + 1, pairs.Count), isError: false);
+                ShowStatus(OperationProgressFormatter.Format(i, pairs.Count, startedAt), isError: false);
                 var pair = pairs[i];
                 var alpha = DefaultScreenFiles.HasAlphaChannel(pair.TargetPath);
                 var key = (pair.SourcePath, alpha);
@@ -220,6 +245,7 @@ public sealed partial class ReplacerViewModel
                 }
 
                 prepared[pair.TargetName] = png;
+                ProgressValue = i + 1;
             }
 
             CollectionManifest pack;
@@ -247,6 +273,7 @@ public sealed partial class ReplacerViewModel
         }
         finally
         {
+            FinishProgress();
             IsBusy = false;
         }
     }
@@ -402,7 +429,9 @@ public sealed partial class ReplacerViewModel
         }
 
         IsBusy = true;
-        ShowStatus(loc["StatusWorking"], isError: false);
+        StartProgress(pairs.Count);
+        var startedAt = Stopwatch.GetTimestamp();
+        ShowStatus(OperationProgressFormatter.Format(0, pairs.Count, startedAt), isError: false);
         _isReplacing = true;
 
         try
@@ -418,7 +447,13 @@ public sealed partial class ReplacerViewModel
                 MonitorWidth: w,
                 MonitorHeight: h);
 
-            var result = await _batchScreenService.ApplyAsync(folder, items, options, cancellationToken);
+            var progress = new Progress<(int Completed, int Total)>(p =>
+            {
+                ProgressValue = p.Completed;
+                ShowStatus(OperationProgressFormatter.Format(p.Completed, p.Total, startedAt), isError: false);
+            });
+
+            var result = await _batchScreenService.ApplyAsync(folder, items, options, progress, cancellationToken);
             if (!result.Status.IsSuccess)
             {
                 var errorText = result.Status.ErrorCode switch
@@ -457,6 +492,7 @@ public sealed partial class ReplacerViewModel
         }
         finally
         {
+            FinishProgress();
             _isReplacing = false;
             IsBusy = false;
         }

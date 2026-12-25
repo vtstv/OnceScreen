@@ -79,7 +79,8 @@ public sealed class BatchScreenService : IDisposable
     /// <summary>Apply selection only to existing 1920x1080 default PNGs. Prepared set entries
     /// retain exact bytes and require matching RGB/RGBA format. Ordinary input images are optimized first.</summary>
     public Task<BatchScreenResult> ApplyAsync(string folder, IReadOnlyList<BatchScreenItem> items,
-        ImageOptimizationOptions? options = null, CancellationToken cancellationToken = default) =>
+        ImageOptimizationOptions? options = null, IProgress<(int Completed, int Total)>? progress = null,
+        CancellationToken cancellationToken = default) =>
         RunAsync(folder, gaiaOnly: true, async (normalized, staging, ct) =>
         {
             if (items.Count is 0 or > MaxItems)
@@ -105,9 +106,11 @@ public sealed class BatchScreenService : IDisposable
 
             var slots = new List<SlotPlan>();
             long bytes = 0;
-            foreach (var (item, target, alpha) in candidates)
+            for (var index = 0; index < candidates.Count; index++)
             {
+                var (item, target, alpha) = candidates[index];
                 ct.ThrowIfCancellationRequested();
+                progress?.Report((index + 1, candidates.Count));
                 var originalHash = await HashAsync(target, ct).ConfigureAwait(false);
                 var staged = NewStage(staging);
                 try

@@ -33,10 +33,12 @@ public partial class App : Application
 
         var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
         var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
+        var settingsService = _serviceProvider.GetRequiredService<ISettingsService>();
         mainWindow.DataContext = mainViewModel;
         // The coordinator detaches itself when its owning window closes.
         _ = new UpdateDialogCoordinator(mainWindow, mainViewModel.Settings);
         await mainViewModel.InitializeAsync();
+        mainWindow.AttachSettingsPersistence(settingsService, await settingsService.LoadAsync());
         mainWindow.Show();
         UpdateInstaller.NotifyReady(e.Args);
         _ = mainViewModel.Settings.CheckForUpdatesCommand.ExecuteAsync(null);

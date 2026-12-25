@@ -19,19 +19,19 @@
       <converters:FilePathToImageSourceConverter x:Key="FilePathToImage" DecodePixelWidth="224" />
       <converters:FileSizeConverter x:Key="FileSizeConverter" />
 
-      <SolidColorBrush x:Key="OnceWindowBrush" Color="#F7F9FC" />
-      <SolidColorBrush x:Key="OnceSurfaceBrush" Color="#EEF2F6" />
+      <SolidColorBrush x:Key="OnceWindowBrush" Color="#F6F8F9" />
+      <SolidColorBrush x:Key="OnceSurfaceBrush" Color="#EBF0F2" />
       <SolidColorBrush x:Key="OnceCardBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="OnceCardBorderBrush" Color="#CDD5DF" />
-      <SolidColorBrush x:Key="OnceAccentBrush" Color="#214F87" />
-      <SolidColorBrush x:Key="OnceMutedTextBrush" Color="#4E6073" />
-      <SolidColorBrush x:Key="OnceTextBrush" Color="#1B2837" />
-      <SolidColorBrush x:Key="OnceCanvasBrush" Color="#E7EDF3" />
-      <SolidColorBrush x:Key="OnceSelectedBrush" Color="#DCEBFB" />
-      <SolidColorBrush x:Key="OnceSuccessBrush" Color="#215B43" />
-      <SolidColorBrush x:Key="OnceWarningBrush" Color="#7B4B08" />
-      <SolidColorBrush x:Key="OnceErrorBrush" Color="#922F31" />
-      <SolidColorBrush x:Key="OnceMediaBrush" Color="#222932" />
+      <SolidColorBrush x:Key="OnceCardBorderBrush" Color="#C7D4D8" />
+      <SolidColorBrush x:Key="OnceAccentBrush" Color="#0F766E" />
+      <SolidColorBrush x:Key="OnceMutedTextBrush" Color="#4B5E65" />
+      <SolidColorBrush x:Key="OnceTextBrush" Color="#172529" />
+      <SolidColorBrush x:Key="OnceCanvasBrush" Color="#E3ECEE" />
+      <SolidColorBrush x:Key="OnceSelectedBrush" Color="#D3F0EC" />
+      <SolidColorBrush x:Key="OnceSuccessBrush" Color="#166534" />
+      <SolidColorBrush x:Key="OnceWarningBrush" Color="#92400E" />
+      <SolidColorBrush x:Key="OnceErrorBrush" Color="#991B1B" />
+      <SolidColorBrush x:Key="OnceMediaBrush" Color="#1C2428" />
       <converters:FilePathToImageSourceConverter x:Key="FilePathToPreview" DecodePixelWidth="1600" />
       <!-- A dedicated scrollbar gutter prevents the Fluent overlay from obscuring row actions. -->
       <ControlTemplate x:Key="OnceVerticalScrollTemplate" TargetType="ScrollViewer">

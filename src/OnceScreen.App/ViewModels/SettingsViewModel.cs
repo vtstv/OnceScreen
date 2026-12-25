@@ -14,10 +14,12 @@ namespace OnceScreen.App.ViewModels;
 
 public sealed record LanguageOption(string Code, string NativeName);
 
-public sealed partial class SettingsViewModel : ObservableObject
+public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 {
     private readonly ISettingsService _settingsService;
     private readonly IUpdateService? _updateService;
+    private readonly SemaphoreSlim _saveGate = new(1, 1);
+    private bool _isLoading;
     internal Func<bool>? IsLocalOperationBusy { get; set; }
 
     public IReadOnlyList<LanguageOption> Languages { get; } =
@@ -114,7 +116,38 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public event Action<AppSettings>? SettingsSaved;
 
-    partial void OnAppearanceChanged(AppearanceMode value) => ThemePalette.SetMode(value);
+    partial void OnAppearanceChanged(AppearanceMode value)
+    {
+        ThemePalette.SetMode(value);
+        if (!_isLoading)
+        {
+            _ = SaveSettingsAsync();
+        }
+    }
+
+    partial void OnDefaultResolutionPresetChanged(ResolutionPreset value)
+    {
+        if (!_isLoading)
+        {
+            _ = SaveSettingsAsync();
+        }
+    }
+
+    partial void OnDefaultFitModeChanged(ImageFitMode value)
+    {
+        if (!_isLoading)
+        {
+            _ = SaveSettingsAsync();
+        }
+    }
+
+    partial void OnEnableQuantizationChanged(bool value)
+    {
+        if (!_isLoading)
+        {
+            _ = SaveSettingsAsync();
+        }
+    }
 
     public SettingsViewModel(ISettingsService settingsService, IUpdateService? updateService = null)
     {
@@ -125,14 +158,22 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public void LoadFrom(AppSettings settings)
     {
-        var activeCode = LocalizationService.Instance.CurrentLanguageCode;
-        SelectedLanguage = Languages.FirstOrDefault(l =>
-            string.Equals(l.Code, activeCode, StringComparison.OrdinalIgnoreCase)) ?? Languages[0];
+        _isLoading = true;
+        try
+        {
+            var activeCode = LocalizationService.Instance.CurrentLanguageCode;
+            SelectedLanguage = Languages.FirstOrDefault(l =>
+                string.Equals(l.Code, activeCode, StringComparison.OrdinalIgnoreCase)) ?? Languages[0];
 
-        Appearance = Enum.IsDefined(settings.Appearance) ? settings.Appearance : AppearanceMode.System;
-        DefaultResolutionPreset = settings.DefaultResolutionPreset;
-        DefaultFitMode = settings.DefaultFitMode;
-        EnableQuantization = settings.EnableQuantization;
+            Appearance = Enum.IsDefined(settings.Appearance) ? settings.Appearance : AppearanceMode.System;
+            DefaultResolutionPreset = settings.DefaultResolutionPreset;
+            DefaultFitMode = settings.DefaultFitMode;
+            EnableQuantization = settings.EnableQuantization;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     partial void OnSelectedLanguageChanged(LanguageOption value)
@@ -142,25 +183,41 @@ public sealed partial class SettingsViewModel : ObservableObject
             LocalizationService.Instance.SetLanguage(value.Code);
             HasStatusBanner = false;
             UpdateStatusMessage = string.Empty;
+            if (!_isLoading)
+            {
+                _ = SaveSettingsAsync();
+            }
         }
     }
 
     [RelayCommand]
     private async Task SaveSettingsAsync(CancellationToken cancellationToken = default)
     {
-        var current = await _settingsService.LoadAsync(cancellationToken);
-        current.LanguageCode = SelectedLanguage.Code;
-        current.Appearance = Appearance;
-        current.DefaultResolutionPreset = DefaultResolutionPreset;
-        current.DefaultFitMode = DefaultFitMode;
-        current.EnableQuantization = EnableQuantization;
+        await _saveGate.WaitAsync(cancellationToken);
+        try
+        {
+            var current = await _settingsService.LoadAsync(cancellationToken);
+            current.LanguageCode = SelectedLanguage.Code;
+            current.Appearance = Appearance;
+            current.DefaultResolutionPreset = DefaultResolutionPreset;
+            current.DefaultFitMode = DefaultFitMode;
+            current.EnableQuantization = EnableQuantization;
 
-        await _settingsService.SaveAsync(current, cancellationToken);
+            await _settingsService.SaveAsync(current, cancellationToken);
 
-        StatusMessage = LocalizationService.Instance["StatusSettingsSaved"];
-        HasStatusBanner = true;
+            StatusMessage = LocalizationService.Instance["StatusSettingsAutoSaved"];
+            HasStatusBanner = true;
 
-        SettingsSaved?.Invoke(current);
+            SettingsSaved?.Invoke(current);
+        }
+        catch
+        {
+            // Keep UI responsive even if saving fails transiently.
+        }
+        finally
+        {
+            _saveGate.Release();
+        }
     }
 
     [RelayCommand]
@@ -263,4 +320,6 @@ public sealed partial class SettingsViewModel : ObservableObject
             IsUpdating = false;
         }
     }
+
+    public void Dispose() => _saveGate.Dispose();
 }

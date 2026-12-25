@@ -507,5 +507,10 @@
   <data name="HelpCollectionsBody" xml:space="preserve"><value>Save reusable sets of prepared loading screens, share them as a single .oncescreen file, and quickly reapply them after game updates. Use “Capture modified from game” to import screens you already replaced via Single or Batch mode.</value></data>
   <data name="HelpSafetyTitle" xml:space="preserve"><value>Safety &amp; Backups</value></data>
   <data name="HelpSafetyBody" xml:space="preserve"><value>OnceScreen only touches local PNG cache files — never executables, anti-cheat files, or game archives. If a batch fails or is canceled, changes roll back automatically. Visit Backups at any time to restore originals or specific revisions.</value></data>
+  <data name="StatusSettingsAutoSaved" xml:space="preserve"><value>Changes saved automatically.</value></data>
+  <data name="SettingsAutoSaveHint" xml:space="preserve"><value>Settings are applied and saved automatically as soon as you change them.</value></data>
+  <data name="ProgressPreparingEta" xml:space="preserve"><value>Processing {0} of {1}… (~{2} left)</value></data>
+  <data name="PackAddSelectedScreen" xml:space="preserve"><value>Copy selected screen(s) to set</value></data>
+  <data name="PackAddSelectedScreenHint" xml:space="preserve"><value>Copy the checked screen(s) (or the highlighted preview) directly from the game folder into the selected collection.</value></data>
 </root>
 

@@ -17,19 +17,48 @@ internal static class ThemePalette
     private static AppearanceMode _mode;
     private static readonly (string Key, string Light, string Dark)[] Colors =
     [
-        ("OnceWindowBrush", "#F7F9FC", "#161A20"),
-        ("OnceSurfaceBrush", "#EEF2F6", "#1C2128"),
-        ("OnceCardBrush", "#FFFFFF", "#212731"),
-        ("OnceCardBorderBrush", "#CDD5DF", "#485363"),
-        ("OnceAccentBrush", "#214F87", "#9BC4FF"),
-        ("OnceMutedTextBrush", "#4E6073", "#B7C4D5"),
-        ("OnceTextBrush", "#1B2837", "#EDF2F9"),
-        ("OnceCanvasBrush", "#E7EDF3", "#11161D"),
-        ("OnceSelectedBrush", "#DCEBFB", "#273A55"),
-        ("OnceSuccessBrush", "#215B43", "#9EE5C7"),
-        ("OnceWarningBrush", "#7B4B08", "#F3CA81"),
-        ("OnceErrorBrush", "#922F31", "#FFADAE"),
-        ("OnceMediaBrush", "#222932", "#0D1015"),
+        ("OnceWindowBrush", "#F6F8F9", "#14191D"),
+        ("OnceSurfaceBrush", "#EBF0F2", "#1A2126"),
+        ("OnceCardBrush", "#FFFFFF", "#20282E"),
+        ("OnceCardBorderBrush", "#C7D4D8", "#3E4E56"),
+        ("OnceAccentBrush", "#0F766E", "#4FD1C5"),
+        ("OnceMutedTextBrush", "#4B5E65", "#A9BDC4"),
+        ("OnceTextBrush", "#172529", "#ECF4F5"),
+        ("OnceCanvasBrush", "#E3ECEE", "#0F1418"),
+        ("OnceSelectedBrush", "#D3F0EC", "#1C3B3A"),
+        ("OnceSuccessBrush", "#166534", "#86EFAC"),
+        ("OnceWarningBrush", "#92400E", "#FCD34D"),
+        ("OnceErrorBrush", "#991B1B", "#FCA5A5"),
+        ("OnceMediaBrush", "#1C2428", "#0B0F12"),
+    ];
+
+    private static readonly (string Key, string Light, string Dark)[] FluentAccentBrushes =
+    [
+        ("AccentFillColorDefaultBrush", "#0F766E", "#2C9D94"),
+        ("AccentFillColorSecondaryBrush", "#0D6760", "#38B2AC"),
+        ("AccentFillColorTertiaryBrush", "#0B5852", "#268A82"),
+        ("AccentFillColorDisabledBrush", "#93B7B4", "#2B4645"),
+        ("AccentTextFillColorPrimaryBrush", "#0F766E", "#5EEAD4"),
+        ("AccentTextFillColorSecondaryBrush", "#0D6760", "#4FD1C5"),
+        ("AccentTextFillColorTertiaryBrush", "#115E59", "#38B2AC"),
+        ("TextOnAccentFillColorPrimaryBrush", "#FFFFFF", "#FFFFFF"),
+        ("TextOnAccentFillColorSecondaryBrush", "#E6FFFA", "#E6FFFA"),
+        ("SystemAccentColorBrush", "#0F766E", "#2C9D94"),
+        ("SystemAccentColorPrimaryBrush", "#0F766E", "#2C9D94"),
+        ("SystemAccentColorSecondaryBrush", "#0D6760", "#38B2AC"),
+        ("SystemAccentColorTertiaryBrush", "#0B5852", "#268A82"),
+        ("AccentButtonBackground", "#0F766E", "#2C9D94"),
+        ("AccentButtonBackgroundPointerOver", "#0D6760", "#38B2AC"),
+        ("AccentButtonBackgroundPressed", "#0B5852", "#268A82"),
+        ("ControlFillColorInputActiveBrush", "#FFFFFF", "#1B2328"),
+    ];
+
+    private static readonly (string Key, string Light, string Dark)[] FluentAccentColors =
+    [
+        ("SystemAccentColor", "#0F766E", "#2C9D94"),
+        ("SystemAccentColorPrimary", "#0F766E", "#2C9D94"),
+        ("SystemAccentColorSecondary", "#0D6760", "#38B2AC"),
+        ("SystemAccentColorTertiary", "#0B5852", "#268A82"),
     ];
 
     public static void Start()
@@ -95,6 +124,22 @@ internal static class ThemePalette
             var brush = new SolidColorBrush(color);
             brush.Freeze();
             app.Resources[key] = brush;
+        }
+
+        if (!highContrast)
+        {
+            foreach (var (key, light, darkColor) in FluentAccentColors)
+            {
+                app.Resources[key] = (Color)ColorConverter.ConvertFromString(dark ? darkColor : light);
+            }
+
+            foreach (var (key, light, darkColor) in FluentAccentBrushes)
+            {
+                var color = (Color)ColorConverter.ConvertFromString(dark ? darkColor : light);
+                var brush = new SolidColorBrush(color);
+                brush.Freeze();
+                app.Resources[key] = brush;
+            }
         }
     }
 

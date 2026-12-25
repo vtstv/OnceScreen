@@ -5,6 +5,7 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -139,6 +140,9 @@ public sealed partial class CollectionsViewModel(
     public event Func<Task>? GameFilesChangedAsync;
 
     [ObservableProperty] private bool _isBusy;
+    [ObservableProperty] private bool _isProgressVisible;
+    [ObservableProperty] private double _progressValue;
+    [ObservableProperty] private double _progressMaximum = 100;
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private string _packName = "";
     [ObservableProperty] private BatchFillMode _selectedFillMode = BatchFillMode.FirstN;
@@ -157,6 +161,7 @@ public sealed partial class CollectionsViewModel(
     public bool HasReapplyNotice => !string.IsNullOrEmpty(ReapplyNotice);
     public int ModifiedCandidatesCount => Candidates.Count(c => c.IsModified);
     public bool HasModifiedCandidates => ModifiedCandidatesCount > 0;
+    public bool CanAddCandidateToCollection => Candidates.HasSelection || SelectedCandidate is not null;
     public string AddModifiedButtonText => HasModifiedCandidates
         ? Loc.Format("PackAddModifiedCount", ModifiedCandidatesCount)
         : Loc["PackAddModified"];
@@ -174,6 +179,7 @@ public sealed partial class CollectionsViewModel(
             foreach (var candidate in Candidates)
                 candidate.NotifyLocalizationChanged();
         };
+        Candidates.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanAddCandidateToCollection));
     }
 
     public async Task CheckPreviouslyAppliedAsync()
@@ -223,6 +229,7 @@ public sealed partial class CollectionsViewModel(
 
     partial void OnSelectedCandidateChanged(CollectionCandidate? value)
     {
+        OnPropertyChanged(nameof(CanAddCandidateToCollection));
         if (value is null) return;
         SelectedEntry = null;
         CurrentPreviewPath = value.CurrentPath;
@@ -265,7 +272,19 @@ public sealed partial class CollectionsViewModel(
         try { await operation(); }
         catch (OperationCanceledException) { Status = Loc["PackCancelled"]; }
         catch (Exception ex) { Status = Loc.Format("PackError", ex.Message); }
-        finally { IsBusy = false; }
+        finally
+        {
+            IsProgressVisible = false;
+            ProgressValue = 0;
+            IsBusy = false;
+        }
+    }
+
+    private void StartProgress(int total)
+    {
+        ProgressMaximum = Math.Max(1, total);
+        ProgressValue = 0;
+        IsProgressVisible = true;
     }
 
     [RelayCommand]
@@ -307,6 +326,7 @@ public sealed partial class CollectionsViewModel(
     {
         OnPropertyChanged(nameof(ModifiedCandidatesCount));
         OnPropertyChanged(nameof(HasModifiedCandidates));
+        OnPropertyChanged(nameof(CanAddCandidateToCollection));
         OnPropertyChanged(nameof(AddModifiedButtonText));
     }
 
@@ -429,6 +449,38 @@ public sealed partial class CollectionsViewModel(
     });
 
     [RelayCommand]
+    private Task AddSelectedCandidatesToCollectionAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack) { Status = Loc["PackChooseCollection"]; return; }
+        var targets = Candidates.Where(c => c.Chosen).ToList();
+        if (targets.Count == 0 && SelectedCandidate is { } active)
+            targets.Add(active);
+        if (targets.Count == 0) { Status = Loc["PackChooseTargets"]; return; }
+        if (targets.Count > CollectionService.MaxScreens) { Status = Loc["PackTooMany"]; return; }
+
+        StartProgress(targets.Count);
+        var startedAt = Stopwatch.GetTimestamp();
+        var prepared = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        long total = 0;
+        for (int i = 0; i < targets.Count; i++)
+        {
+            Status = OperationProgressFormatter.Format(i, targets.Count, startedAt);
+            var candidate = targets[i];
+            var png = await CollectionService.ReadPreparedOrReencodeAsync(
+                candidate.CurrentPath, optimizer, replacer.SelectedFitMode);
+            total += png.LongLength;
+            if (total > CollectionService.MaxTotalImageBytes) throw new InvalidDataException(Loc["PackTooMany"]);
+            prepared.Add(candidate.Name, png);
+            ProgressValue = i + 1;
+        }
+
+        await store.UpsertManyAsync(pack.Id, prepared);
+        await ReloadAsync(pack.Id);
+        Candidates.SetAll(false);
+        Status = Loc.Format("PackAddedCount", prepared.Count);
+    });
+
+    [RelayCommand]
     private Task AddModifiedFromGameAsync() => RunAsync(async () =>
     {
         if (SelectedPack is not { } pack) { Status = Loc["PackChooseCollection"]; return; }
@@ -441,17 +493,20 @@ public sealed partial class CollectionsViewModel(
                 detail: folder))
             return;
 
+        StartProgress(modified.Count);
+        var startedAt = Stopwatch.GetTimestamp();
         var prepared = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
         long total = 0;
         for (int i = 0; i < modified.Count; i++)
         {
-            Status = Loc.Format("PackPreparing", i + 1, modified.Count);
+            Status = OperationProgressFormatter.Format(i, modified.Count, startedAt);
             var candidate = modified[i];
             var png = await CollectionService.ReadPreparedOrReencodeAsync(
                 candidate.CurrentPath, optimizer, replacer.SelectedFitMode);
             total += png.LongLength;
             if (total > CollectionService.MaxTotalImageBytes) throw new InvalidDataException(Loc["PackTooMany"]);
             prepared.Add(candidate.Name, png);
+            ProgressValue = i + 1;
         }
 
         var updated = await store.UpsertManyAsync(pack.Id, prepared);
@@ -481,12 +536,14 @@ public sealed partial class CollectionsViewModel(
         if (sources.Count == 0) { Status = Loc["PackNoSources"]; return; }
         var effectiveMode = sources.Count == 1 ? BatchFillMode.RepeatRoundRobin : SelectedFillMode;
         var paired = BatchDiskMatcher.PairItems(chosen, sources, effectiveMode);
+        StartProgress(paired.Count);
+        var startedAt = Stopwatch.GetTimestamp();
         var prepared = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
         var cache = new Dictionary<(string Path, bool Alpha), byte[]>();
         long total = 0;
         for (int i = 0; i < paired.Count; i++)
         {
-            Status = Loc.Format("PackPreparing", i + 1, paired.Count);
+            Status = OperationProgressFormatter.Format(i, paired.Count, startedAt);
             var (candidate, sourcePath) = paired[i];
             var alpha = DefaultScreenFiles.HasAlphaChannel(candidate.CurrentPath);
             var key = (sourcePath, alpha);
@@ -501,6 +558,7 @@ public sealed partial class CollectionsViewModel(
             total += png.LongLength;
             if (total > CollectionService.MaxTotalImageBytes) throw new InvalidDataException(Loc["PackTooMany"]);
             prepared.Add(candidate.Name, png);
+            ProgressValue = i + 1;
         }
         await store.UpsertManyAsync(pack.Id, prepared);
         await ReloadAsync(pack.Id);
@@ -550,7 +608,14 @@ public sealed partial class CollectionsViewModel(
             return;
         }
         if (!AppDialog.Confirm(Loc["NavCollections"], Loc.Format("PackApplyConfirm", count, InstallationLabel), detail: folder)) return;
-        var result = await batch.ApplyAsync(folder, inputs);
+        StartProgress(inputs.Count);
+        var applyStart = Stopwatch.GetTimestamp();
+        var applyProgress = new Progress<(int Completed, int Total)>(p =>
+        {
+            ProgressValue = p.Completed;
+            Status = OperationProgressFormatter.Format(p.Completed, p.Total, applyStart);
+        });
+        var result = await batch.ApplyAsync(folder, inputs, progress: applyProgress);
         string? trackerError = null;
         if (result.Status.IsSuccess)
         {

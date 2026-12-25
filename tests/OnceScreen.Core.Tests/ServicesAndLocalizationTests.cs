@@ -344,6 +344,31 @@ public sealed class ServicesAndLocalizationTests : IDisposable
         Assert.Equal(42, saved.MaxVisibleSlots);
     }
 
+    [Fact]
+    public async Task WindowBounds_RoundTripInSettings()
+    {
+        var path = Path.Combine(_tempDir, "window-settings.json");
+        var service = new SettingsService(path);
+        var settings = await service.LoadAsync();
+        Assert.Null(settings.WindowLeft);
+        Assert.Null(settings.WindowWidth);
+        Assert.False(settings.WindowMaximized);
+
+        settings.WindowLeft = 120;
+        settings.WindowTop = 80;
+        settings.WindowWidth = 1360;
+        settings.WindowHeight = 840;
+        settings.WindowMaximized = true;
+        await service.SaveAsync(settings);
+
+        var loaded = await service.LoadAsync();
+        Assert.Equal(120, loaded.WindowLeft);
+        Assert.Equal(80, loaded.WindowTop);
+        Assert.Equal(1360, loaded.WindowWidth);
+        Assert.Equal(840, loaded.WindowHeight);
+        Assert.True(loaded.WindowMaximized);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

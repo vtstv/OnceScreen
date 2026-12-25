@@ -507,5 +507,10 @@
   <data name="HelpCollectionsBody" xml:space="preserve"><value>Speichere wiederverwendbare Sets, teile sie als .oncescreen-Datei und wende sie nach Updates schnell wieder an. Mit „Geänderte aus dem Spiel übernehmen“ holst du bereits ersetzte Bilder direkt in eine Sammlung.</value></data>
   <data name="HelpSafetyTitle" xml:space="preserve"><value>Sicherheit &amp; Backups</value></data>
   <data name="HelpSafetyBody" xml:space="preserve"><value>OnceScreen ändert nur lokale PNG-Cache-Dateien — niemals Programmdateien, Anti-Cheat oder Spielarchive. Bei Fehlern oder Abbruch wird automatisch zurückgesetzt. Über Backups lassen sich Originale jederzeit wiederherstellen.</value></data>
+  <data name="StatusSettingsAutoSaved" xml:space="preserve"><value>Änderungen automatisch gespeichert.</value></data>
+  <data name="SettingsAutoSaveHint" xml:space="preserve"><value>Einstellungen werden sofort und automatisch gespeichert.</value></data>
+  <data name="ProgressPreparingEta" xml:space="preserve"><value>Verarbeite {0} von {1}… (ca. {2} verbleibend)</value></data>
+  <data name="PackAddSelectedScreen" xml:space="preserve"><value>Auswahl in Sammlung kopieren</value></data>
+  <data name="PackAddSelectedScreenHint" xml:space="preserve"><value>Markierte Bilder (oder die aktive Vorschau) direkt aus dem Spielordner in die gewählte Sammlung kopieren.</value></data>
 </root>
 
