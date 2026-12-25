@@ -512,5 +512,12 @@
   <data name="ProgressPreparingEta" xml:space="preserve"><value>Verarbeite {0} von {1}… (ca. {2} verbleibend)</value></data>
   <data name="PackAddSelectedScreen" xml:space="preserve"><value>Auswahl in Sammlung kopieren</value></data>
   <data name="PackAddSelectedScreenHint" xml:space="preserve"><value>Markierte Bilder (oder die aktive Vorschau) direkt aus dem Spielordner in die gewählte Sammlung kopieren.</value></data>
+  <data name="ThemePresetLabel" xml:space="preserve"><value>Farbschema</value></data>
+  <data name="ThemePresetHint" xml:space="preserve"><value>Wähle aus 5 beliebten Farbpaletten. Passt sich automatisch an Hell und Dunkel an.</value></data>
+  <data name="ThemePresetTeal" xml:space="preserve"><value>Teal (Standard)</value></data>
+  <data name="ThemePresetCatppuccin" xml:space="preserve"><value>Catppuccin (Mocha / Latte)</value></data>
+  <data name="ThemePresetNord" xml:space="preserve"><value>Nord (Arctic Frost)</value></data>
+  <data name="ThemePresetTokyoNight" xml:space="preserve"><value>Tokyo Night</value></data>
+  <data name="ThemePresetDracula" xml:space="preserve"><value>Dracula</value></data>
 </root>
 

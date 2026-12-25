@@ -20,6 +20,7 @@ public sealed class ViewerSurface : FrameworkElement
 
     public double Zoom => _zoom;
     public event EventHandler? ViewChanged;
+    public event EventHandler? ExitRequested;
 
     public ViewerSurface()
     {
@@ -113,6 +114,13 @@ public sealed class ViewerSurface : FrameworkElement
     {
         base.OnMouseLeftButtonDown(e);
         Focus();
+        if (e.ClickCount == 2)
+        {
+            e.Handled = true;
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
         if (Zoom <= 1 || !DrawRect().Contains(e.GetPosition(this)) || !CaptureMouse()) return;
         _lastPosition = e.GetPosition(this);
         e.Handled = true;

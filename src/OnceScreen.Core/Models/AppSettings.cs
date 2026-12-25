@@ -7,9 +7,12 @@ namespace OnceScreen.Core.Models;
 
 public enum AppearanceMode { System, Light, Dark }
 
+public enum ThemePreset { Teal, Catppuccin, Nord, TokyoNight, Dracula }
+
 public sealed class AppSettings
 {
     public AppearanceMode Appearance { get; set; } = AppearanceMode.System;
+    public ThemePreset ThemePreset { get; set; } = ThemePreset.Teal;
     public string? LanguageCode { get; set; }
     public string? CustomPhotoLocalPath { get; set; }
     public ResolutionPreset DefaultResolutionPreset { get; set; } = ResolutionPreset.FullHd16x9;

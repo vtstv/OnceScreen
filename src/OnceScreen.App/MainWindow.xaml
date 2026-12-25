@@ -103,7 +103,7 @@
       </DockPanel>
     </Border>
     <Grid Grid.Row="2" Margin="16,12">
-      <Grid Visibility="{Binding IsReplacerActive, Converter={StaticResource BoolToVisibility}}">
+      <Grid Visibility="{Binding IsReplacerActive, Converter={StaticResource BoolToHidden}}">
         <Grid DataContext="{Binding Replacer}">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <Border Background="{DynamicResource OnceCardBrush}" BorderBrush="{DynamicResource OnceCardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="10,9" Margin="0,0,0,8">
@@ -488,9 +488,9 @@
           </Border>
         </Grid>
       </Grid>
-        <Grid Visibility="{Binding IsCollectionsActive, Converter={StaticResource BoolToVisibility}}"><controls:CollectionsView DataContext="{Binding Collections}"/></Grid>
+        <Grid Visibility="{Binding IsCollectionsActive, Converter={StaticResource BoolToHidden}}"><controls:CollectionsView DataContext="{Binding Collections}"/></Grid>
         <!-- SECTION 2: BACKUPS -->
-        <Grid Visibility="{Binding IsBackupsActive, Converter={StaticResource BoolToVisibility}}">
+        <Grid Visibility="{Binding IsBackupsActive, Converter={StaticResource BoolToHidden}}">
           <Grid DataContext="{Binding Backups}">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -570,6 +570,7 @@
                       <Grid>
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
                           <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="Auto" />
                           <ColumnDefinition Width="Auto" />
@@ -579,7 +580,15 @@
                                   IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                   AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BackupsSelectItem]}"
                                   ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BackupsSelectItem]}"/>
-                        <StackPanel Grid.Column="1">
+                        <Border Grid.Column="1" Width="76" Height="43" CornerRadius="4" Margin="0,0,12,0"
+                                Background="{DynamicResource OnceMediaBrush}" ClipToBounds="True" VerticalAlignment="Center">
+                          <Image Source="{Binding ThumbnailPath, Converter={StaticResource FilePathToImage}}" Stretch="UniformToFill"
+                                 controls:ImageViewerBehavior.Enabled="True"
+                                 controls:ImageViewerBehavior.FilePath="{Binding ThumbnailPath}"
+                                 controls:ImageViewerBehavior.Caption="{Binding SlotDisplayName}"
+                                 ToolTip="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ViewerOpen]}" />
+                        </Border>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
                           <TextBlock Text="{Binding SlotDisplayName}" FontWeight="SemiBold" />
                           <TextBlock Text="{Binding LocalTimestamp}"
                                      FontSize="11"
@@ -593,14 +602,14 @@
                                      Visibility="{Binding HasDeleteError, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
 
-                        <ui:Button Grid.Column="2"
+                        <ui:Button Grid.Column="3"
                                    Appearance="Primary"
                                    Margin="8,0"
                                    Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                    CommandParameter="{Binding}"
                                    Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[BtnRestore]}" />
 
-                        <ui:Button Grid.Column="3"
+                        <ui:Button Grid.Column="4"
                                    Appearance="Danger"
                                    Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                    CommandParameter="{Binding}"
@@ -642,7 +651,7 @@
         </Grid>
 
         <!-- SECTION 3: SETTINGS -->
-        <ScrollViewer Visibility="{Binding IsSettingsActive, Converter={StaticResource BoolToVisibility}}"
+        <ScrollViewer Visibility="{Binding IsSettingsActive, Converter={StaticResource BoolToHidden}}"
                       Template="{StaticResource OnceVerticalScrollTemplate}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       Padding="0,0,6,0">
           <Border DataContext="{Binding Settings}"
@@ -677,12 +686,21 @@
                          Margin="0,0,0,8" />
 
               <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeLabel]}" FontWeight="Medium" Margin="0,0,0,4"/>
-              <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Appearance}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeLabel]}" Margin="0,0,0,4">
+              <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding Appearance}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeLabel]}" Margin="0,0,0,8">
                 <ComboBoxItem Tag="{x:Static models:AppearanceMode.System}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeSystem]}"/>
                 <ComboBoxItem Tag="{x:Static models:AppearanceMode.Light}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeLight]}"/>
                 <ComboBoxItem Tag="{x:Static models:AppearanceMode.Dark}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeDark]}"/>
               </ComboBox>
-              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemeHint]}" FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,7"/>
+
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemePresetLabel]}" FontWeight="Medium" Margin="0,0,0,4"/>
+              <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding ThemePreset}" AutomationProperties.Name="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemePresetLabel]}" Margin="0,0,0,4">
+                <ComboBoxItem Tag="{x:Static models:ThemePreset.Teal}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemePresetTeal]}"/>
+                <ComboBoxItem Tag="{x:Static models:ThemePreset.Catppuccin}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemePresetCatppuccin]}"/>
+                <ComboBoxItem Tag="{x:Static models:ThemePreset.Nord}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemePresetNord]}"/>
+                <ComboBoxItem Tag="{x:Static models:ThemePreset.TokyoNight}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemePresetTokyoNight]}"/>
+                <ComboBoxItem Tag="{x:Static models:ThemePreset.Dracula}" Content="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemePresetDracula]}"/>
+              </ComboBox>
+              <TextBlock Text="{Binding Source={x:Static services:LocalizationService.Instance}, Path=[ThemePresetHint]}" FontSize="11" Foreground="{DynamicResource OnceMutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,7"/>
 
                   </StackPanel>
                 </Border>
@@ -795,7 +813,7 @@
         </ScrollViewer>
 
         <!-- SECTION 4: ABOUT -->
-        <ScrollViewer Visibility="{Binding IsAboutActive, Converter={StaticResource BoolToVisibility}}"
+        <ScrollViewer Visibility="{Binding IsAboutActive, Converter={StaticResource BoolToHidden}}"
                       Template="{StaticResource OnceVerticalScrollTemplate}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       Padding="0,0,6,0">
           <Border DataContext="{Binding About}"

@@ -18,8 +18,8 @@
     <Copyright>Copyright (c) 2026 Murr (https://github.com/vtstv)</Copyright>
     <RepositoryUrl>https://github.com/vtstv</RepositoryUrl>
     <PackageProjectUrl>https://github.com/vtstv</PackageProjectUrl>
-    <Version>1.5.0</Version>
-    <AssemblyVersion>1.5.0.0</AssemblyVersion>
-    <FileVersion>1.5.0.0</FileVersion>
+    <Version>1.6.0</Version>
+    <AssemblyVersion>1.6.0.0</AssemblyVersion>
+    <FileVersion>1.6.0.0</FileVersion>
   </PropertyGroup>
 </Project>

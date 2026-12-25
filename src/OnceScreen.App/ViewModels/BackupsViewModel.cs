@@ -21,6 +21,20 @@ public sealed partial class BackupRowViewModel(BackupEntry entry) : ObservableOb
     public string SlotDisplayName => Entry.SlotDisplayName;
     public string LocalTimestamp => Entry.LocalTimestamp;
     public string TargetPhotoLocalPath => Entry.TargetPhotoLocalPath;
+    public string? ThumbnailPath { get; } = ResolveThumbnailPath(entry);
+
+    private static string? ResolveThumbnailPath(BackupEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry.BackupDirectory) || entry.Files is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var primary = entry.Files.FirstOrDefault(f => !PhotoSlotService.IsThumbnailFileName(f.OriginalFileName))
+            ?? entry.Files[0];
+        var candidate = Path.Combine(entry.BackupDirectory, primary.BackupFileName);
+        return File.Exists(candidate) ? candidate : null;
+    }
 
     [ObservableProperty]
     private bool _isSelected;

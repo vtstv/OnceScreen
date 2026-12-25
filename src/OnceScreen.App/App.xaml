@@ -15,6 +15,7 @@
       </ResourceDictionary.MergedDictionaries>
 
       <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+      <converters:BoolToVisibilityConverter x:Key="BoolToHidden" UseHidden="True" />
       <converters:InverseBoolConverter x:Key="InverseBool" />
       <converters:FilePathToImageSourceConverter x:Key="FilePathToImage" DecodePixelWidth="224" />
       <converters:FileSizeConverter x:Key="FileSizeConverter" />

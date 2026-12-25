@@ -114,11 +114,23 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private AppearanceMode _appearance = AppearanceMode.System;
 
+    [ObservableProperty]
+    private ThemePreset _themePreset = ThemePreset.Teal;
+
     public event Action<AppSettings>? SettingsSaved;
 
     partial void OnAppearanceChanged(AppearanceMode value)
     {
         ThemePalette.SetMode(value);
+        if (!_isLoading)
+        {
+            _ = SaveSettingsAsync();
+        }
+    }
+
+    partial void OnThemePresetChanged(ThemePreset value)
+    {
+        ThemePalette.SetPreset(value);
         if (!_isLoading)
         {
             _ = SaveSettingsAsync();
@@ -166,6 +178,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
                 string.Equals(l.Code, activeCode, StringComparison.OrdinalIgnoreCase)) ?? Languages[0];
 
             Appearance = Enum.IsDefined(settings.Appearance) ? settings.Appearance : AppearanceMode.System;
+            ThemePreset = Enum.IsDefined(settings.ThemePreset) ? settings.ThemePreset : ThemePreset.Teal;
             DefaultResolutionPreset = settings.DefaultResolutionPreset;
             DefaultFitMode = settings.DefaultFitMode;
             EnableQuantization = settings.EnableQuantization;
@@ -199,6 +212,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             var current = await _settingsService.LoadAsync(cancellationToken);
             current.LanguageCode = SelectedLanguage.Code;
             current.Appearance = Appearance;
+            current.ThemePreset = ThemePreset;
             current.DefaultResolutionPreset = DefaultResolutionPreset;
             current.DefaultFitMode = DefaultFitMode;
             current.EnableQuantization = EnableQuantization;

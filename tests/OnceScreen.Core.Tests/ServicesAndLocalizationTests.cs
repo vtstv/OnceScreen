@@ -369,6 +369,26 @@ public sealed class ServicesAndLocalizationTests : IDisposable
         Assert.True(loaded.WindowMaximized);
     }
 
+    [Theory]
+    [InlineData(ThemePreset.Teal)]
+    [InlineData(ThemePreset.Catppuccin)]
+    [InlineData(ThemePreset.Nord)]
+    [InlineData(ThemePreset.TokyoNight)]
+    [InlineData(ThemePreset.Dracula)]
+    public async Task ThemePreset_RoundTripsInSettings(ThemePreset preset)
+    {
+        var path = Path.Combine(_tempDir, $"preset-{preset}.json");
+        var service = new SettingsService(path);
+        var settings = await service.LoadAsync();
+        Assert.Equal(ThemePreset.Teal, settings.ThemePreset);
+
+        settings.ThemePreset = preset;
+        await service.SaveAsync(settings);
+
+        var loaded = await service.LoadAsync();
+        Assert.Equal(preset, loaded.ThemePreset);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

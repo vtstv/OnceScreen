@@ -512,5 +512,12 @@
   <data name="ProgressPreparingEta" xml:space="preserve"><value>Обработка {0} из {1}… (осталось ~{2})</value></data>
   <data name="PackAddSelectedScreen" xml:space="preserve"><value>Добавить выбранное в набор</value></data>
   <data name="PackAddSelectedScreenHint" xml:space="preserve"><value>Скопировать отмеченные заставки (или выделенный экран) прямо из папки игры в выбранную коллекцию.</value></data>
+  <data name="ThemePresetLabel" xml:space="preserve"><value>Цветовая тема</value></data>
+  <data name="ThemePresetHint" xml:space="preserve"><value>Выберите одну из 5 популярных палитр. Автоматически подстраивается под светлый и тёмный режим.</value></data>
+  <data name="ThemePresetTeal" xml:space="preserve"><value>Teal (по умолчанию)</value></data>
+  <data name="ThemePresetCatppuccin" xml:space="preserve"><value>Catppuccin (Mocha / Latte)</value></data>
+  <data name="ThemePresetNord" xml:space="preserve"><value>Nord (Arctic Frost)</value></data>
+  <data name="ThemePresetTokyoNight" xml:space="preserve"><value>Tokyo Night</value></data>
+  <data name="ThemePresetDracula" xml:space="preserve"><value>Dracula</value></data>
 </root>
 

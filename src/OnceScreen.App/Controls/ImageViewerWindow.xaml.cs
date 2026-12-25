@@ -30,6 +30,7 @@ public partial class ImageViewerWindow : Window
 
         Surface.SetPicture(preview);
         Surface.ViewChanged += (_, _) => RefreshZoomButtons();
+        Surface.ExitRequested += (_, _) => Close();
         RefreshZoomButtons();
         Loaded += (_, _) =>
         {

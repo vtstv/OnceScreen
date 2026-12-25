@@ -153,6 +153,9 @@ public sealed partial class CollectionsViewModel(
     [ObservableProperty] private string? _plannedPreviewPath;
     private bool _selecting;
     private Guid? _loadedPackId;
+    private bool _isLoaded;
+    private bool _isDirty = true;
+    private string? _lastFolder;
     private int _reapplyCheckVersion;
     private Guid? _reapplyPack;
     [ObservableProperty]
@@ -287,6 +290,16 @@ public sealed partial class CollectionsViewModel(
         IsProgressVisible = true;
     }
 
+    public void MarkDirty() => _isDirty = true;
+
+    public async Task EnsureLoadedAsync()
+    {
+        if (!_isLoaded || _isDirty || !string.Equals(_lastFolder, Folder, StringComparison.OrdinalIgnoreCase))
+        {
+            await RefreshAsync();
+        }
+    }
+
     [RelayCommand]
     public Task RefreshAsync() => RunAsync(async () =>
     {
@@ -296,6 +309,9 @@ public sealed partial class CollectionsViewModel(
         await LoadCandidatesAsync();
         await CheckPreviouslyAppliedAsync();
         await ReloadAsync(SelectedPack?.Id ?? _reapplyPack);
+        _isLoaded = true;
+        _isDirty = false;
+        _lastFolder = Folder;
     });
 
     private async Task LoadCandidatesAsync()

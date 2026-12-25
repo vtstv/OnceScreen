@@ -86,15 +86,31 @@ public sealed partial class MainViewModel : ObservableObject
                 NavigateCommand.NotifyCanExecuteChanged();
         };
 
-        Replacer.BackupCreatedAsync += () => Backups.RefreshBackupsAsync();
-        Backups.BackupRestoredAsync += () => Replacer.RefreshSlotsCommand.ExecuteAsync(null);
-        Backups.BackupDeletedAsync += () => Replacer.RefreshManagedMarkersAsync();
+        Replacer.BackupCreatedAsync += () =>
+        {
+            Collections.MarkDirty();
+            return Backups.RefreshBackupsAsync();
+        };
+        Replacer.BatchCollectionSaved += Collections.MarkDirty;
+        Backups.BackupRestoredAsync += () =>
+        {
+            Collections.MarkDirty();
+            return Replacer.RefreshSlotsCommand.ExecuteAsync(null);
+        };
+        Backups.BackupDeletedAsync += () =>
+        {
+            Collections.MarkDirty();
+            return Replacer.RefreshManagedMarkersAsync();
+        };
         Replacer.DefaultScreenChangedAsync += Collections.ForgetAppliedAsync;
         Backups.IntentionalRestoreAsync += Collections.ForgetAppliedAsync;
         Replacer.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ReplacerViewModel.ActiveFolder))
+            {
+                Collections.MarkDirty();
                 _ = Collections.CheckPreviouslyAppliedAsync();
+            }
         };
         Settings.SettingsSaved += updated =>
         {
@@ -123,6 +139,6 @@ public sealed partial class MainViewModel : ObservableObject
         if (!CanNavigate()) return;
         ActiveSection = section;
         if (section == AppSection.Collections)
-            await Collections.RefreshAsync();
+            await Collections.EnsureLoadedAsync();
     }
 }

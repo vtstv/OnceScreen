@@ -46,6 +46,8 @@ public sealed partial class ReplacerViewModel
     [ObservableProperty]
     private BatchFillMode _selectedBatchFillMode = BatchFillMode.FirstN;
 
+    public event Action? BatchCollectionSaved;
+
     [ObservableProperty]
     private bool _isProgressVisible;
 
@@ -260,6 +262,7 @@ public sealed partial class ReplacerViewModel
             }
 
             ShowStatus(loc.Format("SaveBatchCollectionSuccess", prepared.Count, pack.Name), isError: false);
+            BatchCollectionSaved?.Invoke();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
