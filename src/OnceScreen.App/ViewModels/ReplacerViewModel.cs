@@ -600,6 +600,10 @@ public sealed partial class ReplacerViewModel : ObservableObject
                 };
 
                 ShowStatus(errorText, isError: true);
+                AppDialog.ShowError(
+                    result.Status.ErrorCode == OperationErrorCode.GameIsRunning ? loc["ErrorGameRunningTitle"] : loc["DialogErrorTitle"],
+                    result.Status.ErrorCode == OperationErrorCode.GameIsRunning ? loc["ErrorGameRunningMessage"] : errorText,
+                    detail: folder);
                 return;
             }
 

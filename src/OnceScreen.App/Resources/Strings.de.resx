@@ -462,5 +462,9 @@
   <data name="BatchApplySuccess" xml:space="preserve"><value>{0} Standard-Ladebild(er) ersetzt und gesichert. Bitte im Spiel prüfen.</value></data>
   <data name="BatchSourceLabel" xml:space="preserve"><value>Neues Bild von Disk</value></data>
   <data name="BatchTargetCheckbox" xml:space="preserve"><value>In Stapelersetzung einschließen</value></data>
+  <data name="BtnYes" xml:space="preserve"><value>Ja</value></data>
+  <data name="BtnNo" xml:space="preserve"><value>Nein</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
+  <data name="DialogErrorTitle" xml:space="preserve"><value>Fehler</value></data>
 </root>
 

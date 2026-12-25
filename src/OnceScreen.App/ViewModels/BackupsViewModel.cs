@@ -228,14 +228,21 @@ public sealed partial class BackupsViewModel : ObservableObject
                 return;
             }
             var source = loc[_replacer.UseDefaultScreens ? "DefaultScreensLabel" : "ScreenSourceAlbum"];
-            if (System.Windows.MessageBox.Show(loc.Format("RestoreAllConfirm", count, source) + Environment.NewLine + folder, loc["RestoreAll"],
-                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (!AppDialog.Confirm(loc["RestoreAll"], loc.Format("RestoreAllConfirm", count, source), detail: folder)) return;
             var result = await _batch.RestoreOriginalsAsync(folder, cancellationToken);
             if (result.Status.IsSuccess && IntentionalRestoreAsync is not null) await IntentionalRestoreAsync.Invoke(folder, null);
             await ReloadRowsAsync(CancellationToken.None);
             if (BackupRestoredAsync is not null) await BackupRestoredAsync.Invoke();
-            ShowStatus(result.Status.IsSuccess ? loc.Format("RestoreAllDone", result.ChangedCount) :
-                FormatBatchError(result), !result.Status.IsSuccess);
+            if (result.Status.IsSuccess)
+            {
+                ShowStatus(loc.Format("RestoreAllDone", result.ChangedCount), false);
+            }
+            else
+            {
+                var error = FormatBatchError(result);
+                ShowStatus(error, true);
+                AppDialog.ShowError(loc["RestoreAll"], error, detail: folder);
+            }
         }
         catch (Exception ex) { ShowStatus(loc.Format("PackError", ex.Message), true); }
         finally { IsBusy = false; }
@@ -268,9 +275,8 @@ public sealed partial class BackupsViewModel : ObservableObject
                 return;
             }
 
-            if (System.Windows.MessageBox.Show(loc.Format("BackupsRestoreSelectedConfirm", entries.Length, preflight.ChangedCount)
-                + Environment.NewLine + folder, loc["BackupsRestoreSelected"],
-                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (!AppDialog.Confirm(loc["BackupsRestoreSelected"],
+                loc.Format("BackupsRestoreSelectedConfirm", entries.Length, preflight.ChangedCount), detail: folder))
                 return;
 
             var result = await _batch.RestoreSelectedAsync(folder, entries, cancellationToken);
@@ -279,9 +285,16 @@ public sealed partial class BackupsViewModel : ObservableObject
             if (result.Status.IsSuccess && IntentionalRestoreAsync is not null)
                 foreach (var entry in entries) await IntentionalRestoreAsync.Invoke(folder, entry.SlotDisplayName);
             if (BackupRestoredAsync is not null) await BackupRestoredAsync.Invoke();
-            ShowStatus(result.Status.IsSuccess
-                ? loc.Format("BackupsRestoreSelectedDone", result.ChangedCount)
-                : FormatBatchError(result), !result.Status.IsSuccess);
+            if (result.Status.IsSuccess)
+            {
+                ShowStatus(loc.Format("BackupsRestoreSelectedDone", result.ChangedCount), false);
+            }
+            else
+            {
+                var error = FormatBatchError(result);
+                ShowStatus(error, true);
+                AppDialog.ShowError(loc["BackupsRestoreSelected"], error, detail: folder);
+            }
         }
         catch (Exception ex) { ShowStatus(loc.Format("PackError", ex.Message), true); }
         finally { IsBusy = false; }
@@ -313,8 +326,8 @@ public sealed partial class BackupsViewModel : ObservableObject
     {
         if (rows.Length == 0 || IsBusy) return;
         var loc = LocalizationService.Instance;
-        if (System.Windows.MessageBox.Show(loc.Format("BackupsDeleteConfirm", rows.Length), loc["BackupsDeleteSelected"],
-            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (!AppDialog.Confirm(loc["BackupsDeleteSelected"], loc.Format("BackupsDeleteConfirm", rows.Length),
+            tone: AppDialogTone.Warning, isDanger: true))
             return;
 
         IsBusy = true;

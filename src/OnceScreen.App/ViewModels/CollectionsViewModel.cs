@@ -329,7 +329,8 @@ public sealed partial class CollectionsViewModel(
     private Task DeleteAsync() => RunAsync(async () =>
     {
         if (SelectedPack is not { } pack) return;
-        if (System.Windows.MessageBox.Show(Loc.Format("PackDeleteConfirm", pack.Name), Loc["NavCollections"], MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (!AppDialog.Confirm(Loc["NavCollections"], Loc.Format("PackDeleteConfirm", pack.Name),
+            tone: AppDialogTone.Warning, isDanger: true)) return;
         await store.DeleteAsync(pack.Id);
         await tracker.ForgetPackAsync(pack.Id);
         await CheckPreviouslyAppliedAsync();
@@ -412,9 +413,8 @@ public sealed partial class CollectionsViewModel(
         if (SelectedPack is not { } pack) { Status = Loc["PackChooseCollection"]; return; }
         var names = Entries.Where(row => row.Chosen).Select(row => row.Name).ToArray();
         if (names.Length == 0) { Status = Loc["PackChooseEntries"]; return; }
-        if (System.Windows.MessageBox.Show(Loc.Format("PackRemoveSelectedConfirm", names.Length, pack.Name),
-            Loc["NavCollections"], MessageBoxButton.YesNo, MessageBoxImage.Question,
-            MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (!AppDialog.Confirm(Loc["NavCollections"], Loc.Format("PackRemoveSelectedConfirm", names.Length, pack.Name),
+            tone: AppDialogTone.Warning, isDanger: true)) return;
 
         await store.RemoveScreensAsync(pack.Id, names);
         string? trackerError = null;
@@ -448,8 +448,7 @@ public sealed partial class CollectionsViewModel(
             Status = Loc["PackAlreadyApplied"];
             return;
         }
-        if (System.Windows.MessageBox.Show(Loc.Format("PackApplyConfirm", count, InstallationLabel), Loc["NavCollections"], MessageBoxButton.YesNo,
-            MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (!AppDialog.Confirm(Loc["NavCollections"], Loc.Format("PackApplyConfirm", count, InstallationLabel), detail: folder)) return;
         var result = await batch.ApplyAsync(folder, inputs);
         string? trackerError = null;
         if (result.Status.IsSuccess)
@@ -461,8 +460,16 @@ public sealed partial class CollectionsViewModel(
         await LoadCandidatesAsync();
         await LoadEntriesAsync();
         if (GameFilesChangedAsync is not null) await GameFilesChangedAsync.Invoke();
-        Status = result.Status.IsSuccess ? Loc.Format("PackApplied", result.ChangedCount) + (trackerError is null ? "" : " " + Loc.Format("PackTrackingFailed", trackerError)) :
-            result.Status.ErrorCode == OperationErrorCode.GameIsRunning ? Loc["ErrorGameRunningMessage"] :
-            Loc.Format(result.RollbackFailed ? "PackRollbackError" : "PackError", result.Status.ErrorDetail ?? result.Status.ErrorCode.ToString());
+        if (result.Status.IsSuccess)
+        {
+            Status = Loc.Format("PackApplied", result.ChangedCount) + (trackerError is null ? "" : " " + Loc.Format("PackTrackingFailed", trackerError));
+        }
+        else
+        {
+            var error = result.Status.ErrorCode == OperationErrorCode.GameIsRunning ? Loc["ErrorGameRunningMessage"] :
+                Loc.Format(result.RollbackFailed ? "PackRollbackError" : "PackError", result.Status.ErrorDetail ?? result.Status.ErrorCode.ToString());
+            Status = error;
+            AppDialog.ShowError(result.Status.ErrorCode == OperationErrorCode.GameIsRunning ? Loc["ErrorGameRunningTitle"] : Loc["DialogErrorTitle"], error, detail: folder);
+        }
     });
 }

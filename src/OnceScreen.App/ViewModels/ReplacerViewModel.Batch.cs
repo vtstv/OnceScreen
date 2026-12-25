@@ -262,8 +262,7 @@ public sealed partial class ReplacerViewModel
         }
 
         var confirmText = loc.Format("BatchApplyConfirm", pairs.Count, installation.DisplayName);
-        if (MessageBox.Show(confirmText, loc["ModeBatch"], MessageBoxButton.YesNo,
-                MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (!AppDialog.Confirm(loc["ModeBatch"], confirmText, detail: folder))
         {
             return;
         }
@@ -299,6 +298,10 @@ public sealed partial class ReplacerViewModel
                 };
 
                 ShowStatus(errorText, isError: true);
+                AppDialog.ShowError(
+                    result.Status.ErrorCode == OperationErrorCode.GameIsRunning ? loc["ErrorGameRunningTitle"] : loc["DialogErrorTitle"],
+                    result.Status.ErrorCode == OperationErrorCode.GameIsRunning ? loc["ErrorGameRunningMessage"] : errorText,
+                    detail: folder);
                 return;
             }
 

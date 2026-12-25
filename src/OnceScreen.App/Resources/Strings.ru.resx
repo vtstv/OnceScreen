@@ -462,5 +462,9 @@
   <data name="BatchApplySuccess" xml:space="preserve"><value>Заменено дефолтных экранов: {0}. Бэкапы сохранены. Проверьте результат в игре.</value></data>
   <data name="BatchSourceLabel" xml:space="preserve"><value>Новое изображение с диска</value></data>
   <data name="BatchTargetCheckbox" xml:space="preserve"><value>Включить в пакетную замену</value></data>
+  <data name="BtnYes" xml:space="preserve"><value>Да</value></data>
+  <data name="BtnNo" xml:space="preserve"><value>Нет</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>ОК</value></data>
+  <data name="DialogErrorTitle" xml:space="preserve"><value>Ошибка</value></data>
 </root>
 

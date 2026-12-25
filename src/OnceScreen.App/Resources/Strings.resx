@@ -462,5 +462,9 @@
   <data name="BatchApplySuccess" xml:space="preserve"><value>Replaced {0} default screen(s) and saved backups. Verify them in the game.</value></data>
   <data name="BatchSourceLabel" xml:space="preserve"><value>New image from disk</value></data>
   <data name="BatchTargetCheckbox" xml:space="preserve"><value>Include in batch replacement</value></data>
+  <data name="BtnYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="BtnNo" xml:space="preserve"><value>No</value></data>
+  <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
+  <data name="DialogErrorTitle" xml:space="preserve"><value>Error</value></data>
 </root>
 
