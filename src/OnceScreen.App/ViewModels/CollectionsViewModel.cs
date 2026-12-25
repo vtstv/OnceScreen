@@ -91,11 +91,21 @@ public sealed class CheckedCollectionRows<T> : ObservableCollection<T> where T :
     }
 }
 
-public sealed partial class CollectionCandidate(PhotoSlot slot) : ObservableObject, ICollectionChoiceRow
+public sealed partial class CollectionCandidate(PhotoSlot slot, SlotModificationState modification = SlotModificationState.Unknown) : ObservableObject, ICollectionChoiceRow
 {
     public PhotoSlot Slot { get; } = slot;
     public string Name => Slot.DisplayName;
     public string CurrentPath => Slot.PrimaryFilePath;
+    public SlotModificationState Modification { get; } = modification;
+    public bool IsModified => Modification == SlotModificationState.Modified;
+    public string ModificationLabel => Modification switch
+    {
+        SlotModificationState.Modified => LocalizationService.Instance["GalleryModified"],
+        SlotModificationState.Original => LocalizationService.Instance["GalleryOriginal"],
+        _ => string.Empty
+    };
+    public bool HasModificationLabel => !string.IsNullOrEmpty(ModificationLabel);
+    public void NotifyLocalizationChanged() => OnPropertyChanged(nameof(ModificationLabel));
     [ObservableProperty] private bool _chosen;
 }
 
@@ -115,6 +125,7 @@ public sealed partial class CollectionsViewModel(
     AppliedCollectionTracker tracker,
     BatchScreenService batch,
     IPhotoSlotService slots,
+    IBackupService backups,
     IImageOptimizerService optimizer,
     ReplacerViewModel replacer) : ObservableObject
 {
@@ -143,6 +154,26 @@ public sealed partial class CollectionsViewModel(
     [NotifyPropertyChangedFor(nameof(HasReapplyNotice))]
     private string _reapplyNotice = "";
     public bool HasReapplyNotice => !string.IsNullOrEmpty(ReapplyNotice);
+    public int ModifiedCandidatesCount => Candidates.Count(c => c.IsModified);
+    public bool HasModifiedCandidates => ModifiedCandidatesCount > 0;
+    public string AddModifiedButtonText => HasModifiedCandidates
+        ? Loc.Format("PackAddModifiedCount", ModifiedCandidatesCount)
+        : Loc["PackAddModified"];
+
+    private bool _localizationHooked;
+
+    private void EnsureLocalizationHook()
+    {
+        if (_localizationHooked) return;
+        _localizationHooked = true;
+        LocalizationService.Instance.PropertyChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(InstallationLabel));
+            OnPropertyChanged(nameof(AddModifiedButtonText));
+            foreach (var candidate in Candidates)
+                candidate.NotifyLocalizationChanged();
+        };
+    }
 
     public async Task CheckPreviouslyAppliedAsync()
     {
@@ -239,6 +270,7 @@ public sealed partial class CollectionsViewModel(
     [RelayCommand]
     public Task RefreshAsync() => RunAsync(async () =>
     {
+        EnsureLocalizationHook();
         OnPropertyChanged(nameof(Folder));
         OnPropertyChanged(nameof(InstallationLabel));
         await LoadCandidatesAsync();
@@ -251,10 +283,30 @@ public sealed partial class CollectionsViewModel(
         var checkedNames = Candidates.Where(c => c.Chosen).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Candidates.Clear();
         SelectedCandidate = null;
-        if (Folder is not { } folder) return;
+        if (Folder is not { } folder)
+        {
+            NotifyModifiedCandidatesChanged();
+            return;
+        }
         var found = await slots.ScanSlotsAsync(folder);
+        IReadOnlyList<BackupEntry> allBackups;
+        try { allBackups = await backups.GetBackupsAsync(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { allBackups = []; }
+        var states = (await GalleryIndex.BuildAsync(folder, backups.BackupsRootDirectory, found, allBackups))
+            .ToDictionary(s => s.Slot.SlotId, s => s.Modification, StringComparer.OrdinalIgnoreCase);
         foreach (var slot in found.OrderBy(s => s.DisplayName, StringComparer.OrdinalIgnoreCase))
-            Candidates.Add(new CollectionCandidate(slot) { Chosen = checkedNames.Contains(slot.DisplayName) });
+        {
+            var mod = states.GetValueOrDefault(slot.SlotId, SlotModificationState.Unknown);
+            Candidates.Add(new CollectionCandidate(slot, mod) { Chosen = checkedNames.Contains(slot.DisplayName) });
+        }
+        NotifyModifiedCandidatesChanged();
+    }
+
+    private void NotifyModifiedCandidatesChanged()
+    {
+        OnPropertyChanged(nameof(ModifiedCandidatesCount));
+        OnPropertyChanged(nameof(HasModifiedCandidates));
+        OnPropertyChanged(nameof(AddModifiedButtonText));
     }
 
     private async Task ReloadAsync(Guid? selectId = null)
@@ -373,6 +425,45 @@ public sealed partial class CollectionsViewModel(
         await ReloadAsync(pack.Id);
         SelectedEntry = Entries.FirstOrDefault(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         Status = Loc["PackAdded"];
+    });
+
+    [RelayCommand]
+    private Task AddModifiedFromGameAsync() => RunAsync(async () =>
+    {
+        if (SelectedPack is not { } pack) { Status = Loc["PackChooseCollection"]; return; }
+        if (Folder is not { } folder) { Status = Loc["PackNoInstallation"]; return; }
+        var modified = Candidates.Where(c => c.IsModified).ToList();
+        if (modified.Count == 0) { Status = Loc["PackNoModified"]; return; }
+        if (modified.Count > CollectionService.MaxScreens) { Status = Loc["PackTooMany"]; return; }
+        if (!AppDialog.Confirm(Loc["NavCollections"],
+                Loc.Format("PackAddModifiedConfirm", modified.Count, pack.Name),
+                detail: folder))
+            return;
+
+        var prepared = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        long total = 0;
+        for (int i = 0; i < modified.Count; i++)
+        {
+            Status = Loc.Format("PackPreparing", i + 1, modified.Count);
+            var candidate = modified[i];
+            var png = await CollectionService.ReadPreparedOrReencodeAsync(
+                candidate.CurrentPath, optimizer, replacer.SelectedFitMode);
+            total += png.LongLength;
+            if (total > CollectionService.MaxTotalImageBytes) throw new InvalidDataException(Loc["PackTooMany"]);
+            prepared.Add(candidate.Name, png);
+        }
+
+        var updated = await store.UpsertManyAsync(pack.Id, prepared);
+        var savedScreens = updated.Screens
+            .Where(s => prepared.ContainsKey(s.SlotFileName))
+            .ToList();
+        string? trackerError = null;
+        try { await tracker.RecordAsync(folder, pack.Id, savedScreens); }
+        catch (Exception ex) { trackerError = ex.Message; }
+        await CheckPreviouslyAppliedAsync();
+        await ReloadAsync(pack.Id);
+        Status = Loc.Format("PackAddedModified", prepared.Count) +
+            (trackerError is null ? "" : " " + Loc.Format("PackTrackingFailed", trackerError));
     });
 
     [RelayCommand]

@@ -41,6 +41,8 @@ Open **Collections** to create a named set of default loading screens. Check the
 
 Export a set as a single `.oncescreen` file and send it directly to another player. Importing only saves the collection locally; it never changes the game. A collection contains the prepared PNG images and an integrity-checked manifest, not your original game images, installation paths, or backups. Images must match existing compatible full-HD default screens on the other installation.
 
+You can also click **Capture modified from game** inside **Collections** to save all default screens already replaced in **Loading Screens** (Single or Batch mode) into a collection at once, making them easy to export or reapply after updates.
+
 OnceScreen checks previously applied collection images for differences and missing files on startup and refresh. Review the saved set to reapply it after a game update; changes are never applied automatically. In **Backups**, select individual backup revisions or use Select all and Clear. Restore selected accepts one revision per screen in the current installation and source; Delete selected requires explicit confirmation. Restore Originals restores the earliest available local backup for each screen in the currently selected installation and source mode. It is not necessarily the factory image. All current files are backed up before a batch applies or restores.
 
 ## Features

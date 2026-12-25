@@ -466,5 +466,11 @@
   <data name="BtnNo" xml:space="preserve"><value>No</value></data>
   <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
   <data name="DialogErrorTitle" xml:space="preserve"><value>Error</value></data>
+  <data name="PackAddModified" xml:space="preserve"><value>Capture modified from game</value></data>
+  <data name="PackAddModifiedCount" xml:space="preserve"><value>Capture modified from game ({0})</value></data>
+  <data name="PackAddModifiedHint" xml:space="preserve"><value>Save all default screens currently changed in the game (via Single or Batch mode) into the selected collection.</value></data>
+  <data name="PackNoModified" xml:space="preserve"><value>No modified default screens found in the active installation.</value></data>
+  <data name="PackAddModifiedConfirm" xml:space="preserve"><value>Capture {0} modified default screen(s) from the game into collection “{1}”? Game files and backups will not be changed.</value></data>
+  <data name="PackAddedModified" xml:space="preserve"><value>Captured {0} modified screen(s) into the collection. You can now export or reapply them after game updates.</value></data>
 </root>
 

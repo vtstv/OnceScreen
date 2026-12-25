@@ -269,6 +269,28 @@ public sealed class CollectionTests : IDisposable
         Assert.Empty(Directory.GetFiles(_temp, "*.tmp"));
     }
 
+    [Fact]
+    public async Task ReadPreparedOrReencodeAsync_PreservesValidBytesAndReencodesNonStandardPng()
+    {
+        var optimizer = new ImageOptimizerService();
+        var valid = CreatePng();
+        var validPath = Path.Combine(_temp, "123456789012.png");
+        await File.WriteAllBytesAsync(validPath, valid);
+
+        var preserved = await CollectionService.ReadPreparedOrReencodeAsync(validPath, optimizer, ImageFitMode.SmartCrop);
+        Assert.Equal(valid, preserved);
+
+        var smallPath = Path.Combine(_temp, "small.png");
+        ImageFixture.Save(smallPath, 200, 120, System.Drawing.Color.SteelBlue);
+        var reencoded = await CollectionService.ReadPreparedOrReencodeAsync(smallPath, optimizer, ImageFitMode.SmartCrop);
+        var collection = await Service.CreateAsync("Captured");
+        await Service.UpsertAsync(collection.Id, SlotA, reencoded);
+        Assert.Single((await Service.LoadAsync(collection.Id)).Screens);
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            CollectionService.ReadPreparedOrReencodeAsync(Path.Combine(_temp, "missing.png"), optimizer, ImageFitMode.SmartCrop));
+    }
+
     private static ZipArchiveEntry WriteEntry(ZipArchive archive, string name, byte[] bytes)
     {
         var entry = archive.CreateEntry(name);

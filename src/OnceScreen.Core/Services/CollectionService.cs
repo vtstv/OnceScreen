@@ -91,6 +91,43 @@ public sealed class CollectionService
         }, cancellationToken);
     }
 
+    /// <summary>Reads an existing default-screen PNG for capturing into a collection. Preserves exact bytes
+    /// when it already satisfies collection PNG validation; otherwise re-encodes as Full HD RGB/RGBA PNG.</summary>
+    public static async Task<byte[]> ReadPreparedOrReencodeAsync(
+        string filePath,
+        IImageOptimizerService optimizer,
+        ImageFitMode fitMode,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        ArgumentNullException.ThrowIfNull(optimizer);
+
+        var file = new FileInfo(filePath);
+        if (!file.Exists || file.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            throw new InvalidDataException("Source default screen is missing or unsafe.");
+
+        if (file.Length <= CollectionPngValidation.MaxImageBytes)
+        {
+            var bytes = await ReadFileAsync(filePath, CollectionPngValidation.MaxImageBytes, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                CollectionPngValidation.Validate(bytes, cancellationToken);
+                return bytes;
+            }
+            catch (InvalidDataException)
+            {
+                // Fall through and re-encode cleanly without auxiliary chunks.
+            }
+        }
+
+        var options = new ImageOptimizationOptions(
+            ResolutionPreset.FullHd16x9,
+            fitMode,
+            EnableQuantization: false,
+            PreserveAlpha: DefaultScreenFiles.HasAlphaChannel(filePath));
+        return (await optimizer.OptimizeAsync(filePath, options, cancellationToken).ConfigureAwait(false)).PngBytes;
+    }
+
     /// <summary>All inputs are validated first, then images stored, then one manifest committed.
     /// A failed or cancelled operation leaves the old collection mapping intact.</summary>
     public async Task<CollectionManifest> UpsertManyAsync(Guid id, IReadOnlyDictionary<string, byte[]> preparedPngs,

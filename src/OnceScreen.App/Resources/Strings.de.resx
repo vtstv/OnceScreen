@@ -466,5 +466,11 @@
   <data name="BtnNo" xml:space="preserve"><value>Nein</value></data>
   <data name="BtnOk" xml:space="preserve"><value>OK</value></data>
   <data name="DialogErrorTitle" xml:space="preserve"><value>Fehler</value></data>
+  <data name="PackAddModified" xml:space="preserve"><value>Geänderte aus dem Spiel übernehmen</value></data>
+  <data name="PackAddModifiedCount" xml:space="preserve"><value>Geänderte übernehmen ({0})</value></data>
+  <data name="PackAddModifiedHint" xml:space="preserve"><value>Alle derzeit im Spiel geänderten Standard-Ladebilder (Einzel- oder Stapelmodus) in die gewählte Sammlung speichern.</value></data>
+  <data name="PackNoModified" xml:space="preserve"><value>Keine geänderten Standard-Ladebilder in der aktiven Installation gefunden.</value></data>
+  <data name="PackAddModifiedConfirm" xml:space="preserve"><value>{0} geänderte Standard-Ladebild(er) aus dem Spiel in die Sammlung „{1}“ übernehmen? Spieldateien und Sicherungen bleiben unverändert.</value></data>
+  <data name="PackAddedModified" xml:space="preserve"><value>{0} geänderte(s) Bild(er) in die Sammlung übernommen. Sie können nun exportiert oder nach Spielupdates erneut angewendet werden.</value></data>
 </root>
 

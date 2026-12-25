@@ -466,5 +466,11 @@
   <data name="BtnNo" xml:space="preserve"><value>Нет</value></data>
   <data name="BtnOk" xml:space="preserve"><value>ОК</value></data>
   <data name="DialogErrorTitle" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="PackAddModified" xml:space="preserve"><value>Забрать изменённые из игры</value></data>
+  <data name="PackAddModifiedCount" xml:space="preserve"><value>Забрать изменённые ({0})</value></data>
+  <data name="PackAddModifiedHint" xml:space="preserve"><value>Сохранить все дефолтные экраны, которые сейчас изменены в игре (одиночным или пакетным режимом), в выбранную коллекцию.</value></data>
+  <data name="PackNoModified" xml:space="preserve"><value>В выбранной установке нет изменённых дефолтных экранов.</value></data>
+  <data name="PackAddModifiedConfirm" xml:space="preserve"><value>Сохранить {0} изменённых дефолтных экранов из игры в коллекцию «{1}»? Файлы игры и бэкапы не изменятся.</value></data>
+  <data name="PackAddedModified" xml:space="preserve"><value>В коллекцию сохранено изменённых экранов: {0}. Теперь набор можно экспортировать или повторно применять после обновлений игры.</value></data>
 </root>
 
