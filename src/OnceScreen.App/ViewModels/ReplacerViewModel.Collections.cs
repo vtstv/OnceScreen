@@ -11,7 +11,7 @@ public sealed partial class ReplacerViewModel
 {
     public event Func<string, string?, Task>? DefaultScreenChangedAsync;
 
-    public bool CanSaveCurrentPreview => UseDefaultScreens && CanReplace && SourceImagePath is not null;
+    public bool CanSaveCurrentPreview => UseDefaultScreens && !IsBatchMode && CanReplace && SourceImagePath is not null;
     public async Task<(string FileName, byte[] Png)> PrepareCurrentPreviewAsync()
     {
         if (!CanSaveCurrentPreview || SelectedSlot is not { } slot || SourceImagePath is not { } path)

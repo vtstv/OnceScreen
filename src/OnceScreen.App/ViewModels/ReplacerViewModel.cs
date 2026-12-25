@@ -26,6 +26,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
     private readonly ISettingsService _settingsService;
     private readonly IBackupService _backupService;
     private readonly IImageOptimizerService _optimizer;
+    private readonly BatchScreenService _batchScreenService;
     private CancellationTokenSource? _previewCancellation;
     private (string Source, long Modified, long Length, ImageOptimizationOptions Options)? _previewKey;
 
@@ -156,6 +157,10 @@ public sealed partial class ReplacerViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowAlbumGuide))]
+    [NotifyPropertyChangedFor(nameof(ShowBatchToggle))]
+    [NotifyPropertyChangedFor(nameof(ShowBatchPanel))]
+    [NotifyPropertyChangedFor(nameof(ShowSinglePanel))]
+    [NotifyPropertyChangedFor(nameof(CanApplyBatch))]
     [NotifyPropertyChangedFor(nameof(SlotHeader))]
     [NotifyPropertyChangedFor(nameof(SlotHint))]
     [NotifyPropertyChangedFor(nameof(EmptySlotsMessage))]
@@ -177,6 +182,12 @@ public sealed partial class ReplacerViewModel : ObservableObject
 
     partial void OnUseDefaultScreensChanged(bool value)
     {
+        if (!value)
+        {
+            IsBatchMode = false;
+        }
+
+        _batchCheckedIds.Clear();
         OnPropertyChanged(nameof(ActiveFolder));
         NotifyCropOptionsChanged();
         ResetGallery();
@@ -185,6 +196,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
         _ = RefreshSlotsAsync();
         if (SourceImagePath is not null)
             _ = RefreshReplacementPreviewAsync();
+        NotifyBatchPropertiesChanged();
     }
 
     public ObservableCollection<GameInstallation> Installations { get; } = [];
@@ -211,6 +223,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanReplace))]
+    [NotifyPropertyChangedFor(nameof(CanApplyBatch))]
     [NotifyPropertyChangedFor(nameof(CanAdjustCrop))]
     private bool _isBusy;
 
@@ -253,7 +266,8 @@ public sealed partial class ReplacerViewModel : ObservableObject
         IScreenReplacerService screenReplacer,
         ISettingsService settingsService,
         IBackupService backupService,
-        IImageOptimizerService optimizer)
+        IImageOptimizerService optimizer,
+        BatchScreenService batchScreenService)
     {
         _gameDetector = gameDetector;
         _photoSlotService = photoSlotService;
@@ -261,6 +275,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
         _settingsService = settingsService;
         _backupService = backupService;
         _optimizer = optimizer;
+        _batchScreenService = batchScreenService;
 
         LocalizationService.Instance.PropertyChanged += (_, _) =>
         {
@@ -269,6 +284,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
             OnPropertyChanged(nameof(SlotHeader));
             OnPropertyChanged(nameof(SlotHint));
             OnPropertyChanged(nameof(ComparisonNote));
+            NotifyBatchPropertiesChanged();
             foreach (var row in _galleryRows.Values)
                 row.NotifyLocalizationChanged();
         };
@@ -320,6 +336,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
 
     partial void OnSelectedInstallationChanged(GameInstallation? value)
     {
+        _batchCheckedIds.Clear();
         OnPropertyChanged(nameof(ActiveFolder));
         if (_suppressSelectionRefresh)
         {
@@ -396,11 +413,21 @@ public sealed partial class ReplacerViewModel : ObservableObject
             if (revision != _galleryRefreshVersion || !string.Equals(folder, ActiveFolder, StringComparison.OrdinalIgnoreCase))
                 return;
             _galleryStates = states;
+            foreach (var oldRow in _galleryRows.Values)
+                oldRow.PropertyChanged -= OnGalleryRowPropertyChanged;
             _galleryRows.Clear();
+            _batchCheckedIds.IntersectWith(states.Select(s => s.Slot.SlotId));
             foreach (var state in states)
-                _galleryRows.Add(state.Slot.SlotId, new PhotoSlotItemViewModel(state.Slot,
+            {
+                var row = new PhotoSlotItemViewModel(state.Slot,
                     isPinned: _pinnedSlotIds.Contains(state.Slot.SlotId), isManagedByOnceScreen: state.HasBackup,
-                    modification: state.Modification));
+                    modification: state.Modification)
+                {
+                    IsBatchChecked = _batchCheckedIds.Contains(state.Slot.SlotId)
+                };
+                row.PropertyChanged += OnGalleryRowPropertyChanged;
+                _galleryRows.Add(state.Slot.SlotId, row);
+            }
             ApplyGallery();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
@@ -421,6 +448,8 @@ public sealed partial class ReplacerViewModel : ObservableObject
 
     private void ResetGallery()
     {
+        foreach (var oldRow in _galleryRows.Values)
+            oldRow.PropertyChanged -= OnGalleryRowPropertyChanged;
         _galleryStates = [];
         _galleryRows.Clear();
         ApplyGallery();
@@ -440,6 +469,7 @@ public sealed partial class ReplacerViewModel : ObservableObject
         OnPropertyChanged(nameof(HasNoSlots));
         OnPropertyChanged(nameof(VisibleSlotsSummary));
         OnPropertyChanged(nameof(EmptySlotsMessage));
+        RebuildBatchPairs();
     }
 
     [RelayCommand]

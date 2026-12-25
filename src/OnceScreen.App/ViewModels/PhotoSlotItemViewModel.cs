@@ -26,6 +26,9 @@ public sealed partial class PhotoSlotItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isManagedByOnceScreen;
 
+    [ObservableProperty]
+    private bool _isBatchChecked;
+
     public SlotModificationState Modification { get; }
     public string ModificationLabel => LocalizationService.Instance["Gallery" + Modification];
     public string ModificationHint => LocalizationService.Instance["GalleryState" + Modification + "Hint"];

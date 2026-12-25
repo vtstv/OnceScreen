@@ -445,5 +445,22 @@
   <data name="UpdatePackageUnavailable" xml:space="preserve"><value>No compatible update package is available for this edition.</value></data>
   <data name="UpdatePreparingInstall" xml:space="preserve"><value>Verifying the update and preparing to restart…</value></data>
   <data name="BackupsDeleteCancelled" xml:space="preserve"><value>Not deleted: operation canceled.</value></data>
+  <data name="ModeSingle" xml:space="preserve"><value>Single</value></data>
+  <data name="ModeBatch" xml:space="preserve"><value>Batch</value></data>
+  <data name="BtnChooseBatchImages" xml:space="preserve"><value>Choose images…</value></data>
+  <data name="BtnChooseBatchFolder" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="BtnClearBatchImages" xml:space="preserve"><value>Clear images</value></data>
+  <data name="BtnApplyBatch" xml:space="preserve"><value>Backup &amp; Replace ({0})</value></data>
+  <data name="BatchDropHint" xml:space="preserve"><value>Drop multiple images (PNG, JPG, WebP, BMP) or a folder here. Paired 1:1 by natural filename order.</value></data>
+  <data name="BatchSummaryCounts" xml:space="preserve"><value>Checked: {0} · Disk images: {1} · Will replace: {2}</value></data>
+  <data name="BatchPartialNote" xml:space="preserve"><value>First {0} checked screen(s) will be replaced; {1} left unchanged.</value></data>
+  <data name="BatchExtraImagesNote" xml:space="preserve"><value>First {0} image(s) will be used; {1} extra ignored.</value></data>
+  <data name="BatchNoTargets" xml:space="preserve"><value>Check one or more default screens in the list on the left.</value></data>
+  <data name="BatchNoSources" xml:space="preserve"><value>Choose images or a folder from disk, or drop them here.</value></data>
+  <data name="BatchMappingHeader" xml:space="preserve"><value>Replacement order (1:1)</value></data>
+  <data name="BatchApplyConfirm" xml:space="preserve"><value>Replace {0} default screen(s) in {1} with the paired images from disk? Current originals will be backed up first. Close the game before proceeding.</value></data>
+  <data name="BatchApplySuccess" xml:space="preserve"><value>Replaced {0} default screen(s) and saved backups. Verify them in the game.</value></data>
+  <data name="BatchSourceLabel" xml:space="preserve"><value>New image from disk</value></data>
+  <data name="BatchTargetCheckbox" xml:space="preserve"><value>Include in batch replacement</value></data>
 </root>
 

@@ -445,5 +445,22 @@
   <data name="UpdatePackageUnavailable" xml:space="preserve"><value>Für diese Edition ist kein kompatibles Updatepaket verfügbar.</value></data>
   <data name="UpdatePreparingInstall" xml:space="preserve"><value>Update wird geprüft und Neustart vorbereitet…</value></data>
   <data name="BackupsDeleteCancelled" xml:space="preserve"><value>Nicht gelöscht: Vorgang abgebrochen.</value></data>
+  <data name="ModeSingle" xml:space="preserve"><value>Einzeln</value></data>
+  <data name="ModeBatch" xml:space="preserve"><value>Stapel</value></data>
+  <data name="BtnChooseBatchImages" xml:space="preserve"><value>Bilder wählen…</value></data>
+  <data name="BtnChooseBatchFolder" xml:space="preserve"><value>Ordner wählen…</value></data>
+  <data name="BtnClearBatchImages" xml:space="preserve"><value>Bilder leeren</value></data>
+  <data name="BtnApplyBatch" xml:space="preserve"><value>Sichern &amp; Ersetzen ({0})</value></data>
+  <data name="BatchDropHint" xml:space="preserve"><value>Mehrere Bilder (PNG, JPG, WebP, BMP) oder einen Ordner hierher ziehen. 1:1 nach natürlicher Namensreihenfolge.</value></data>
+  <data name="BatchSummaryCounts" xml:space="preserve"><value>Markiert: {0} · Bilder auf Disk: {1} · Ersetzt: {2}</value></data>
+  <data name="BatchPartialNote" xml:space="preserve"><value>Die ersten {0} markierten Bilder werden ersetzt; {1} bleiben unverändert.</value></data>
+  <data name="BatchExtraImagesNote" xml:space="preserve"><value>Die ersten {0} Bilder werden verwendet; {1} weitere ignoriert.</value></data>
+  <data name="BatchNoTargets" xml:space="preserve"><value>Markiere links ein oder mehrere Standard-Ladebilder.</value></data>
+  <data name="BatchNoSources" xml:space="preserve"><value>Bilder oder einen Ordner wählen oder hierher ziehen.</value></data>
+  <data name="BatchMappingHeader" xml:space="preserve"><value>Ersetzungsreihenfolge (1:1)</value></data>
+  <data name="BatchApplyConfirm" xml:space="preserve"><value>{0} Standard-Ladebild(er) in {1} durch die zugeordneten Bilder ersetzen? Aktuelle Originale werden zuerst gesichert. Spiel vorher schließen.</value></data>
+  <data name="BatchApplySuccess" xml:space="preserve"><value>{0} Standard-Ladebild(er) ersetzt und gesichert. Bitte im Spiel prüfen.</value></data>
+  <data name="BatchSourceLabel" xml:space="preserve"><value>Neues Bild von Disk</value></data>
+  <data name="BatchTargetCheckbox" xml:space="preserve"><value>In Stapelersetzung einschließen</value></data>
 </root>
 

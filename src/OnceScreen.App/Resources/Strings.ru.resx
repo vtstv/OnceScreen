@@ -445,5 +445,22 @@
   <data name="UpdatePackageUnavailable" xml:space="preserve"><value>Для этой редакции нет совместимого пакета обновления.</value></data>
   <data name="UpdatePreparingInstall" xml:space="preserve"><value>Проверка обновления и подготовка перезапуска…</value></data>
   <data name="BackupsDeleteCancelled" xml:space="preserve"><value>Не удалено: операция отменена.</value></data>
+  <data name="ModeSingle" xml:space="preserve"><value>Одиночная</value></data>
+  <data name="ModeBatch" xml:space="preserve"><value>Пакетная</value></data>
+  <data name="BtnChooseBatchImages" xml:space="preserve"><value>Выбрать файлы…</value></data>
+  <data name="BtnChooseBatchFolder" xml:space="preserve"><value>Выбрать папку…</value></data>
+  <data name="BtnClearBatchImages" xml:space="preserve"><value>Очистить список</value></data>
+  <data name="BtnApplyBatch" xml:space="preserve"><value>Сделать бэкап и заменить ({0})</value></data>
+  <data name="BatchDropHint" xml:space="preserve"><value>Перетащите сюда файлы (PNG, JPG, WebP, BMP) или папку. Сопоставление 1:1 по естественному порядку имён.</value></data>
+  <data name="BatchSummaryCounts" xml:space="preserve"><value>Отмечено: {0} · Файлов с диска: {1} · Будет заменено: {2}</value></data>
+  <data name="BatchPartialNote" xml:space="preserve"><value>Будут заменены первые {0} отмеченных экранов; остальные {1} не изменятся.</value></data>
+  <data name="BatchExtraImagesNote" xml:space="preserve"><value>Будут использованы первые {0} файлов; лишние {1} будут пропущены.</value></data>
+  <data name="BatchNoTargets" xml:space="preserve"><value>Отметьте один или несколько дефолтных экранов в списке слева.</value></data>
+  <data name="BatchNoSources" xml:space="preserve"><value>Выберите изображения или папку с диска либо перетащите их сюда.</value></data>
+  <data name="BatchMappingHeader" xml:space="preserve"><value>Порядок замены (1:1)</value></data>
+  <data name="BatchApplyConfirm" xml:space="preserve"><value>Заменить {0} дефолтных экранов в {1} выбранными картинками с диска? Текущие оригиналы сначала будут сохранены в бэкап. Закройте игру перед продолжением.</value></data>
+  <data name="BatchApplySuccess" xml:space="preserve"><value>Заменено дефолтных экранов: {0}. Бэкапы сохранены. Проверьте результат в игре.</value></data>
+  <data name="BatchSourceLabel" xml:space="preserve"><value>Новое изображение с диска</value></data>
+  <data name="BatchTargetCheckbox" xml:space="preserve"><value>Включить в пакетную замену</value></data>
 </root>
 

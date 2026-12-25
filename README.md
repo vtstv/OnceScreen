@@ -27,6 +27,10 @@ The original is backed up automatically. Open **Backups** to restore it.
 
 Default screens are selected from the game's local image cache. The cache also contains other artwork, and the game chooses which image to show. Updates may restore the originals.
 
+### Batch replacement from disk
+
+In **Default screens**, switch to **Batch** to replace multiple loading screens directly from disk without creating a collection. Check the target screens (or click **Select all**), choose multiple images, pick a folder, or drag and drop them into the window. Files are paired 1:1 by natural filename order—when fewer images are selected than checked screens, only the first *N* screens are replaced. All originals are backed up before replacement, and the game must be closed.
+
 ### Album mode
 
 For photos taken inside the game, use **Album**. Take a photo in Once Human, save it to the album, and mark it as a loading screen with the hourglass icon. Close the game, then select and replace the album photo in OnceScreen.

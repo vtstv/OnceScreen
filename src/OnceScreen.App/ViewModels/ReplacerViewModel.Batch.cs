@@ -1,0 +1,384 @@
+// -----------------------------------------------------------------------------
+// Copyright (c) 2026 Murr (https://github.com/vtstv)
+// Licensed under the MIT License. See LICENSE file in the project root.
+// -----------------------------------------------------------------------------
+
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.IO;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Win32;
+using OnceScreen.App.Services;
+using OnceScreen.Core.Models;
+using OnceScreen.Core.Services;
+
+namespace OnceScreen.App.ViewModels;
+
+public sealed record BatchDiskPairItem(int Number, PhotoSlot TargetSlot, string SourcePath)
+{
+    public string TargetName => TargetSlot.DisplayName;
+    public string TargetPath => TargetSlot.PrimaryFilePath;
+    public string SourceName => Path.GetFileName(SourcePath);
+}
+
+public sealed partial class ReplacerViewModel
+{
+    private readonly List<string> _batchSourcePaths = [];
+    private readonly HashSet<string> _batchCheckedIds = new(StringComparer.OrdinalIgnoreCase);
+    private bool _suppressBatchUpdates;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSingleMode))]
+    [NotifyPropertyChangedFor(nameof(ShowBatchPanel))]
+    [NotifyPropertyChangedFor(nameof(ShowSinglePanel))]
+    [NotifyPropertyChangedFor(nameof(CanApplyBatch))]
+    private bool _isBatchMode;
+
+    [ObservableProperty]
+    private BatchDiskPairItem? _selectedBatchPair;
+
+    public ObservableCollection<BatchDiskPairItem> BatchPairs { get; } = [];
+
+    public bool IsSingleMode => !IsBatchMode;
+    public bool ShowBatchToggle => UseDefaultScreens;
+    public bool ShowBatchPanel => UseDefaultScreens && IsBatchMode;
+    public bool ShowSinglePanel => !ShowBatchPanel;
+    public bool HasBatchPairs => BatchPairs.Count > 0;
+    public bool HasNoBatchPairs => BatchPairs.Count == 0;
+    public bool HasBatchSourceImages => _batchSourcePaths.Count > 0;
+
+    public int BatchCheckedCount => PhotoSlots.Count(r => r.IsBatchChecked);
+    public int BatchSourceCount => _batchSourcePaths.Count;
+    public bool CanSelectAllBatchTargets => PhotoSlots.Count > 0 && BatchCheckedCount < PhotoSlots.Count;
+    public bool CanClearBatchTargets => BatchCheckedCount > 0;
+    public bool CanApplyBatch => !IsBusy && UseDefaultScreens && IsBatchMode && ActiveFolder is not null && BatchPairs.Count > 0;
+
+    public string BatchTargetSelectionSummary =>
+        LocalizationService.Instance.Format("PackSelectionCount", BatchCheckedCount, PhotoSlots.Count);
+
+    public string BatchSummaryCounts =>
+        LocalizationService.Instance.Format("BatchSummaryCounts", BatchCheckedCount, BatchSourceCount, BatchPairs.Count);
+
+    public string BatchSummaryDetail
+    {
+        get
+        {
+            var loc = LocalizationService.Instance;
+            if (BatchCheckedCount == 0)
+            {
+                return loc["BatchNoTargets"];
+            }
+
+            if (BatchSourceCount == 0)
+            {
+                return loc["BatchNoSources"];
+            }
+
+            if (BatchCheckedCount > BatchSourceCount)
+            {
+                return loc.Format("BatchPartialNote", BatchSourceCount, BatchCheckedCount - BatchSourceCount);
+            }
+
+            if (BatchSourceCount > BatchCheckedCount)
+            {
+                return loc.Format("BatchExtraImagesNote", BatchCheckedCount, BatchSourceCount - BatchCheckedCount);
+            }
+
+            return string.Empty;
+        }
+    }
+
+    public bool HasBatchSummaryDetail => !string.IsNullOrEmpty(BatchSummaryDetail);
+
+    public string BatchApplyButtonText =>
+        LocalizationService.Instance.Format("BtnApplyBatch", BatchPairs.Count);
+
+    public string BatchEmptyHint => BatchCheckedCount == 0
+        ? LocalizationService.Instance["BatchNoTargets"]
+        : LocalizationService.Instance["BatchNoSources"];
+
+    [RelayCommand]
+    private void SetSingleMode() => IsBatchMode = false;
+
+    [RelayCommand]
+    private void SetBatchMode()
+    {
+        if (UseDefaultScreens)
+        {
+            IsBatchMode = true;
+        }
+    }
+
+    partial void OnIsBatchModeChanged(bool value)
+    {
+        RebuildBatchPairs();
+        NotifyCropOptionsChanged();
+    }
+
+    [RelayCommand]
+    private void SelectAllBatchTargets()
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        _suppressBatchUpdates = true;
+        try
+        {
+            foreach (var row in PhotoSlots)
+            {
+                row.IsBatchChecked = true;
+                _batchCheckedIds.Add(row.SlotId);
+            }
+        }
+        finally
+        {
+            _suppressBatchUpdates = false;
+        }
+
+        RebuildBatchPairs();
+    }
+
+    [RelayCommand]
+    private void ClearBatchTargets()
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        _suppressBatchUpdates = true;
+        try
+        {
+            foreach (var row in _galleryRows.Values)
+            {
+                row.IsBatchChecked = false;
+            }
+
+            _batchCheckedIds.Clear();
+        }
+        finally
+        {
+            _suppressBatchUpdates = false;
+        }
+
+        RebuildBatchPairs();
+    }
+
+    [RelayCommand]
+    private void ChooseBatchImages()
+    {
+        if (IsBusy || _isChoosingImage)
+        {
+            return;
+        }
+
+        _isChoosingImage = true;
+        try
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = LocalizationService.Instance["BtnChooseBatchImages"],
+                Filter = "Images (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp|All Files (*.*)|*.*",
+                Multiselect = true,
+                CheckFileExists = true
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                SetBatchSourcePaths(dialog.FileNames);
+            }
+        }
+        finally
+        {
+            _isChoosingImage = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ChooseBatchFolder()
+    {
+        if (IsBusy || _isChoosingImage)
+        {
+            return;
+        }
+
+        _isChoosingImage = true;
+        try
+        {
+            var dialog = new OpenFolderDialog
+            {
+                Title = LocalizationService.Instance["BtnChooseBatchFolder"]
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                SetBatchSourcePaths([dialog.FolderName]);
+            }
+        }
+        finally
+        {
+            _isChoosingImage = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearBatchImages()
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        _batchSourcePaths.Clear();
+        RebuildBatchPairs();
+    }
+
+    public void SetBatchSourcePaths(IEnumerable<string> paths)
+    {
+        var collected = BatchDiskMatcher.CollectImages(paths);
+        _batchSourcePaths.Clear();
+        _batchSourcePaths.AddRange(collected);
+        RebuildBatchPairs();
+        HasStatusBanner = false;
+    }
+
+    [RelayCommand]
+    private async Task ApplyBatchReplacementAsync(CancellationToken cancellationToken = default)
+    {
+        var loc = LocalizationService.Instance;
+        if (!CanApplyBatch || ActiveFolder is not { } folder || SelectedInstallation is not { } installation)
+        {
+            return;
+        }
+
+        var pairs = BatchPairs.ToList();
+        if (pairs.Count == 0)
+        {
+            return;
+        }
+
+        var confirmText = loc.Format("BatchApplyConfirm", pairs.Count, installation.DisplayName);
+        if (MessageBox.Show(confirmText, loc["ModeBatch"], MessageBoxButton.YesNo,
+                MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        ShowStatus(loc["StatusWorking"], isError: false);
+        _isReplacing = true;
+
+        try
+        {
+            var items = pairs
+                .Select(p => new BatchScreenItem(p.TargetName, p.SourcePath))
+                .ToList();
+            var (w, h) = GetPhysicalPrimaryScreenSize();
+            var options = new ImageOptimizationOptions(
+                ResolutionPreset.FullHd16x9,
+                SelectedFitMode,
+                EnableQuantization: false,
+                MonitorWidth: w,
+                MonitorHeight: h);
+
+            var result = await _batchScreenService.ApplyAsync(folder, items, options, cancellationToken);
+            if (!result.Status.IsSuccess)
+            {
+                var errorText = result.Status.ErrorCode switch
+                {
+                    OperationErrorCode.GameIsRunning => $"{loc["ErrorGameRunningTitle"]}: {loc["ErrorGameRunningMessage"]}",
+                    OperationErrorCode.BackupFailed => loc.Format("ErrorBackupFailed", result.Status.ErrorDetail ?? string.Empty),
+                    OperationErrorCode.ImageProcessingFailed => loc.Format("ErrorImageFailed", result.Status.ErrorDetail ?? string.Empty),
+                    _ => result.RollbackFailed
+                        ? loc.Format("PackRollbackError", result.Status.ErrorDetail ?? result.Status.ErrorCode.ToString())
+                        : loc.Format("ErrorWriteFailed", result.Status.ErrorDetail ?? string.Empty)
+                };
+
+                ShowStatus(errorText, isError: true);
+                return;
+            }
+
+            if (DefaultScreenChangedAsync is not null)
+            {
+                foreach (var pair in pairs)
+                {
+                    await DefaultScreenChangedAsync.Invoke(folder, pair.TargetName);
+                }
+            }
+
+            ShowStatus(loc.Format("BatchApplySuccess", result.ChangedCount), isError: false);
+            await RefreshSlotsAsync(cancellationToken);
+
+            if (BackupCreatedAsync is not null)
+            {
+                await BackupCreatedAsync.Invoke();
+            }
+        }
+        finally
+        {
+            _isReplacing = false;
+            IsBusy = false;
+        }
+    }
+
+    private void OnGalleryRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_suppressBatchUpdates || e.PropertyName != nameof(PhotoSlotItemViewModel.IsBatchChecked) || sender is not PhotoSlotItemViewModel row)
+        {
+            return;
+        }
+
+        if (row.IsBatchChecked)
+        {
+            _batchCheckedIds.Add(row.SlotId);
+        }
+        else
+        {
+            _batchCheckedIds.Remove(row.SlotId);
+        }
+
+        RebuildBatchPairs();
+    }
+
+    private void RebuildBatchPairs()
+    {
+        var previousTarget = SelectedBatchPair?.TargetName;
+        var checkedSlots = PhotoSlots.Where(r => r.IsBatchChecked).Select(r => r.Slot).ToList();
+        var paired = BatchDiskMatcher.PairFirstN(checkedSlots, _batchSourcePaths);
+
+        BatchPairs.Clear();
+        for (var i = 0; i < paired.Count; i++)
+        {
+            BatchPairs.Add(new BatchDiskPairItem(i + 1, paired[i].TargetSlot, paired[i].SourceImagePath));
+        }
+
+        SelectedBatchPair = previousTarget is not null
+            ? BatchPairs.FirstOrDefault(p => string.Equals(p.TargetName, previousTarget, StringComparison.OrdinalIgnoreCase))
+                ?? BatchPairs.FirstOrDefault()
+            : BatchPairs.FirstOrDefault();
+
+        NotifyBatchPropertiesChanged();
+    }
+
+    private void NotifyBatchPropertiesChanged()
+    {
+        OnPropertyChanged(nameof(HasBatchPairs));
+        OnPropertyChanged(nameof(HasNoBatchPairs));
+        OnPropertyChanged(nameof(HasBatchSourceImages));
+        OnPropertyChanged(nameof(BatchCheckedCount));
+        OnPropertyChanged(nameof(BatchSourceCount));
+        OnPropertyChanged(nameof(CanSelectAllBatchTargets));
+        OnPropertyChanged(nameof(CanClearBatchTargets));
+        OnPropertyChanged(nameof(CanApplyBatch));
+        OnPropertyChanged(nameof(BatchTargetSelectionSummary));
+        OnPropertyChanged(nameof(BatchSummaryCounts));
+        OnPropertyChanged(nameof(BatchSummaryDetail));
+        OnPropertyChanged(nameof(HasBatchSummaryDetail));
+        OnPropertyChanged(nameof(BatchApplyButtonText));
+        OnPropertyChanged(nameof(BatchEmptyHint));
+    }
+}
