@@ -158,6 +158,43 @@ public sealed class ImageCodecTests
             File.Delete(input);
         }
     }
+
+    [Fact]
+    public void DecodePreviewFrame_DecodesWebpAndDownscalesWithoutUpscaling()
+    {
+        string largeWebp = Path.Combine(Path.GetTempPath(), $"oncescreen-{Guid.NewGuid():N}.webp");
+        string smallWebp = Path.Combine(Path.GetTempPath(), $"oncescreen-{Guid.NewGuid():N}.webp");
+        string renamedWebp = Path.Combine(Path.GetTempPath(), $"oncescreen-{Guid.NewGuid():N}.jpg");
+        try
+        {
+            ImageFixture.Save(largeWebp, 640, 360, Color.DeepSkyBlue);
+            ImageFixture.Save(smallWebp, 120, 80, Color.FromArgb(140, 30, 120, 220));
+            File.Copy(largeWebp, renamedWebp);
+
+            var scaled = ImageOptimizerService.DecodePreviewFrame(largeWebp, 224);
+            Assert.Equal((224, 126), (scaled.Width, scaled.Height));
+            Assert.Equal(255, scaled.Pixels[3]);
+            Assert.True(scaled.Pixels[0] > 240);
+
+            var unscaled = ImageOptimizerService.DecodePreviewFrame(smallWebp, 1600);
+            Assert.Equal((120, 80), (unscaled.Width, unscaled.Height));
+            Assert.InRange(unscaled.Pixels[3], 135, 145);
+
+            var fallback = ImageOptimizerService.DecodePreviewFrame(renamedWebp, 320);
+            Assert.Equal((320, 180), (fallback.Width, fallback.Height));
+            Assert.True(fallback.Pixels[0] > 240);
+
+            // File must not remain locked after preview decoding.
+            using var exclusive = File.Open(largeWebp, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            Assert.True(exclusive.Length > 0);
+        }
+        finally
+        {
+            File.Delete(largeWebp);
+            File.Delete(smallWebp);
+            File.Delete(renamedWebp);
+        }
+    }
 }
 
 

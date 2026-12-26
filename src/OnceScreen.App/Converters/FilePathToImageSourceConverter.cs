@@ -6,7 +6,9 @@
 using System.Globalization;
 using System.IO;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using OnceScreen.Core.Services;
 
 namespace OnceScreen.App.Converters;
 
@@ -15,8 +17,8 @@ public sealed class FilePathToImageSourceConverter : IValueConverter
     private const int MaxCacheEntries = 128;
 
     private static readonly object CacheLock = new();
-    private static readonly Dictionary<CacheKey, LinkedListNode<(CacheKey Key, BitmapImage Image)>> Cache = [];
-    private static readonly LinkedList<(CacheKey Key, BitmapImage Image)> Lru = [];
+    private static readonly Dictionary<CacheKey, LinkedListNode<(CacheKey Key, BitmapSource Image)>> Cache = [];
+    private static readonly LinkedList<(CacheKey Key, BitmapSource Image)> Lru = [];
 
     private readonly record struct CacheKey(string Path, long LastWriteTicks, long Length, int DecodePixelWidth);
 
@@ -48,14 +50,7 @@ public sealed class FilePathToImageSourceConverter : IValueConverter
                 }
             }
 
-            using var ms = new FileStream(info.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.DecodePixelWidth = DecodePixelWidth;
-            bitmap.StreamSource = ms;
-            bitmap.EndInit();
-            bitmap.Freeze();
+            var bitmap = Decode(info.FullName, DecodePixelWidth);
 
             lock (CacheLock)
             {
@@ -77,6 +72,50 @@ public sealed class FilePathToImageSourceConverter : IValueConverter
         {
             return null;
         }
+    }
+
+    private static BitmapSource Decode(string fullPath, int decodePixelWidth)
+    {
+        // WPF's WIC decoder cannot reliably decode WebP without the optional Windows extension.
+        // Route .webp directly through the bundled libwebp codec, and fall back to it if WIC fails
+        // (for example, a WebP image saved with a .jpg or .png extension).
+        if (string.Equals(Path.GetExtension(fullPath), ".webp", StringComparison.OrdinalIgnoreCase))
+        {
+            return DecodeWithMagicScaler(fullPath, decodePixelWidth);
+        }
+
+        try
+        {
+            using var ms = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.DecodePixelWidth = decodePixelWidth;
+            bitmap.StreamSource = ms;
+            bitmap.EndInit();
+            bitmap.Freeze();
+            return bitmap;
+        }
+        catch
+        {
+            return DecodeWithMagicScaler(fullPath, decodePixelWidth);
+        }
+    }
+
+    private static BitmapSource DecodeWithMagicScaler(string fullPath, int maxSide)
+    {
+        var frame = ImageOptimizerService.DecodePreviewFrame(fullPath, maxSide);
+        var bitmap = BitmapSource.Create(
+            frame.Width,
+            frame.Height,
+            96,
+            96,
+            PixelFormats.Bgra32,
+            null,
+            frame.Pixels,
+            frame.Width * 4);
+        bitmap.Freeze();
+        return bitmap;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

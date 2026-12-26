@@ -57,6 +57,20 @@ public sealed class ImageOptimizerService : IImageOptimizerService
         string sourceImagePath, ImageOptimizationOptions options, CancellationToken cancellationToken = default) =>
         CreatePreviewAsync(sourceImagePath, options, 3840, cancellationToken);
 
+    /// <summary>Decodes a bounded preview frame synchronously for UI converters when WIC lacks a codec (for example WebP).</summary>
+    public static PreviewFrame DecodePreviewFrame(string sourceImagePath, int maxSide)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceImagePath);
+        int limit = Math.Clamp(maxSide, 1, MaxSide);
+        using var input = new FileStream(sourceImagePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        var (w, h) = ReadDimensions(input);
+        var scale = Math.Min(1d, (double)limit / Math.Max(w, h));
+        var target = (Math.Max(1, (int)Math.Round(w * scale)), Math.Max(1, (int)Math.Round(h * scale)));
+        using var pipeline = MagicImageProcessor.BuildPipeline(input,
+            Settings(target, ImageFitMode.SmartCrop, preserveAlpha: true, preview: true, keepAspect: true));
+        return CopyBgra(pipeline.PixelSource, CancellationToken.None);
+    }
+
     private static Task<PreviewFrame> CreatePreviewAsync(
         string sourceImagePath, ImageOptimizationOptions options, int maxSide, CancellationToken cancellationToken)
     {
